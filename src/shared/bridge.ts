@@ -323,6 +323,7 @@ export interface HostStateSnapshot {
   readonly archiveError?: string;
   readonly providers: ReadonlyArray<ServerProvider>;
   readonly usageLimitSources?: UsageLimitSourceSnapshots;
+  readonly usageRefreshRevision?: number;
   readonly favoriteModels: ReadonlyArray<FavoriteModel>;
   readonly providerModelPreferences?: ProviderModelPreferences;
   readonly draft: ConversationDraft;

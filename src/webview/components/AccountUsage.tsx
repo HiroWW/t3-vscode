@@ -20,7 +20,7 @@ export function AccountUsage({ state, request, visible }: { readonly state: Host
   const [key, setKey] = useState<string>();
   const [open, setOpen] = useState(false);
   const run = useActions();
-  useEffect(() => { void run("setUsagePanelOpen", { open: open && visible }); }, [open, visible, run]);
+  useEffect(() => { void bridge.request("setUsagePanelOpen", { open: open && visible }).catch(() => undefined); }, [open, visible]);
   const [display, setDisplay] = useState<AccountsDisplay>(state.usagePanelAccounts ?? "pooled");
   useEffect(() => setDisplay(state.usagePanelAccounts ?? "pooled"), [state.usagePanelAccounts]);
   const [refreshing, setRefreshing] = useState(false);
@@ -36,7 +36,7 @@ export function AccountUsage({ state, request, visible }: { readonly state: Host
   const shownGroups = group ? [group] : groups;
   const overview = !group && groups.length > 1;
   const antigravity = shownGroups.find((entry) => entry.driver === "antigravity" && !entry.reporting.length);
-  const historyVersion = antigravity && open && visible ? antigravity.accounts.map((entry) => entry.limits.checkedAt).join("|") : undefined;
+  const historyVersion = antigravity && open && visible ? state.usageRefreshRevision ?? 0 : undefined;
   const environmentId = state.environment?.environmentId;
   const [history, setHistory] = useState<{ environmentId: string | undefined; tokens: number | null }>();
   useEffect(() => {

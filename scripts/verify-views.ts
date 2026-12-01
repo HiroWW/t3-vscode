@@ -725,9 +725,10 @@ try {
   assert.equal(client.threadHandlers.has(childId), false);
   console.log("PASS: right-click and keyboard history menus target their row, native rename/cancelled delete preserve selections; response fork inherits history only in its own tab; confirmed delete releases the child's projection.");
   // New navigation, command menus and per-turn diffs use the same actual bridge.
-  const antigravity = { ...firstProvider, instanceId: ProviderInstanceId.make("antigravity"), driver: ProviderDriverKind.make("antigravity"), displayName: "Antigravity", installed: false };
+  const antigravity = { ...firstProvider, instanceId: ProviderInstanceId.make("antigravity"), driver: ProviderDriverKind.make("antigravity"), displayName: "Antigravity", usageLimits: { checkedAt: "2026-10-06T12:00:00Z", windows: [], unavailable: { reason: "unsupported" as const } } };
   client.config = { ...client.config, providers: [...client.config.providers, antigravity] };
-  client.recordedAntigravityTokens = async () => 1234;
+  let antigravityTokens = 1234;
+  client.recordedAntigravityTokens = async () => antigravityTokens;
   client.config = { providers: client.config.providers.map((provider) => ({ ...provider, workspaceSnapshots: [{ cwd: "/tmp/t3-vscode", checkedAt: "2026-10-06T12:00:00Z", slashCommands: [{ name: "compact", description: "Summarize the conversation" }], skills: [{ name: "Review", description: "Review code changes", path: "/tmp/review", enabled: true }] }],
     ...(provider.instanceId === "codex-personal" ? { usageLimits: { checkedAt: "2026-10-06T12:00:00Z", windows: [{ id: "weekly", kind: "weekly", label: "Weekly", usedPercent: 9, resetsAt: "2026-10-13T12:00:00Z" }] } } : {}) })) };
   client.onConfig?.(client.config as Parameters<NonNullable<typeof client.onConfig>>[0]);
@@ -742,6 +743,9 @@ try {
   assert.equal(await accountSidebar.getByRole("region", { name: "Claude", exact: true }).isVisible(), true);
   assert.equal(await accountSidebar.getByRole("region", { name: "Codex", exact: true }).isVisible(), true);
   assert.equal(usagePanelOpen, true);
+  antigravityTokens = 2345;
+  await accountSidebar.getByRole("button", { name: "Refresh usage", exact: true }).click();
+  await accountSidebar.getByRole("region", { name: "Antigravity (AGV)", exact: true }).getByText(`${antigravityTokens.toLocaleString()} recorded tokens`, { exact: false }).waitFor();
   await accountSidebar.getByRole("combobox", { name: "Usage provider" }).selectOption("group:codex");
   await accountSidebar.locator('.account-usage time[datetime="2026-10-06T12:00:00Z"]').waitFor();
   client.config = { ...client.config, providers: client.config.providers.map(provider => provider.instanceId === "codex-personal" ? { ...provider, usageLimits: { ...provider.usageLimits!, checkedAt: "2026-10-06T12:01:00Z" } } : provider) };

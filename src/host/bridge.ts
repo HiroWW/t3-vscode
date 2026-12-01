@@ -560,7 +560,8 @@ export class BridgeHandler {
     const link = resolveChatFileLink(href, this.hostState.workspaceForThread(threadId), this.hostState.isRemoteThread(threadId) ? null : undefined);
     const target = { ...link, path: this.hostState.localPathForThread(threadId, link.path) };
     const uri = vscode.Uri.file(target.path);
-    const isImage = isPreviewImagePath(uri.path);
+    // A line number in a text-backed SVG refers to its source.
+    const isImage = isPreviewImagePath(uri.path) && (!target.line || !/\.svg$/i.test(uri.path));
     if (!target.line || isImage) {
       const stat = await Promise.resolve(vscode.workspace.fs.stat(uri)).catch(() => undefined);
       if (stat && stat.type & vscode.FileType.Directory) { await vscode.commands.executeCommand("revealInExplorer", uri); return; }

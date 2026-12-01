@@ -350,7 +350,13 @@ try {
     await chat.evaluate(`document.querySelector(${JSON.stringify(link)}).click()`);
     const preview = await findWebview('image-preview');
     await preview.wait('document.querySelector("img")?.naturalWidth > 0');
-    console.log('PASS: a PNG link in a chat opens a rendered image in a VS Code preview tab.');
+    const chatTab = workbench.locator('.tab').filter({ has: workbench.locator('.label-name').filter({ hasText: /^Rendering verification$/ }) });
+    await chatTab.click();
+    const svgSource = 'a[href="visual-image.svg#L1"]';
+    await chat.wait(`document.querySelector(${JSON.stringify(svgSource)})`);
+    await chat.evaluate(`document.querySelector(${JSON.stringify(svgSource)}).click()`);
+    await workbench.waitForFunction(() => [...document.querySelectorAll('.editor-instance .view-lines')].some((element) => element.getBoundingClientRect().height && element.textContent.includes('Inline diagram')));
+    console.log('PASS: a chat PNG link renders an image, and a positioned SVG link opens the source editor.');
   } else if (undoOnly) {
     const { verifyNativeUndo } = await import('./verify-native-undo.mjs');
     await verifyNativeUndo({ home, workbench, sidebar, findWebview, runCommand, environment });

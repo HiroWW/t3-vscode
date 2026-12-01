@@ -373,7 +373,7 @@ export class T3Client {
       sinceDay: day(now - 6 * 86_400_000),
       untilDay: day(now),
       timeZone: "UTC",
-      provisional: true,
+      awaitRefresh: true,
     }).pipe(Effect.timeout("12 seconds")));
     const buckets = usage.buckets.filter((bucket) => bucket.provider === "antigravity");
     return buckets.length ? buckets.reduce((sum, { totals }) =>

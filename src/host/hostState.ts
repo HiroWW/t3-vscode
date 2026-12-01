@@ -235,6 +235,7 @@ export class HostState {
   private readonly emptyThreads = new Set<string>();
   private readonly uploads = new Map<string, { attachment: ChatAttachment; environmentId: string; owners: Set<string>; sent: boolean }>();
   private revision = 0;
+  private usageRefreshRevision = 0;
   private emitTimer: ReturnType<typeof setTimeout> | null = null;
   private emitting: Map<string, HostStateSnapshot> | null = null;
   /**
@@ -2862,7 +2863,11 @@ export class HostState {
     const items = slashSuggestions(provider, cwd, kind === "skill" ? `skill:${query}` : query, atPromptStart, this.sideChatReason(thread) === null);
     return kind === "skill" ? items.filter((item) => item.kind === "skill") : items;
   }
-  async refreshUsage(instanceId?: string): Promise<void> { await this.client.refreshProviders(instanceId); this.emit(); }
+  async refreshUsage(instanceId?: string): Promise<void> {
+    await this.client.refreshProviders(instanceId);
+    this.usageRefreshRevision += 1;
+    this.emit();
+  }
   async recordedAntigravityTokens(): Promise<number | null> {
     return await this.client.recordedAntigravityTokens?.().catch(() => null) ?? null;
   }
@@ -3299,6 +3304,7 @@ export class HostState {
       providers: (activeThreadId ? this.configForThread(activeThreadId) : this.draftConfig(view))?.providers ?? [],
       archiveLoaded: this.archive !== null, archiveLoading: this.archiveLoad !== null, ...(this.archiveError ? { archiveError: this.archiveError } : {}),
       usageLimitSources: this.client.config?.usageLimitSources ?? [],
+      usageRefreshRevision: this.usageRefreshRevision,
       favoriteModels: this.modelPreferences().favoriteModels,
       providerModelPreferences: this.modelPreferences().providerModelPreferences,
       draft: { ...this.conversationDraft(view), ...this.cloneDraftFields(view) },

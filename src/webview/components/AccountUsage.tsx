@@ -36,7 +36,8 @@ export function AccountUsage({ state, request, visible }: { readonly state: Host
   const shownGroups = group ? [group] : groups;
   const overview = !group && groups.length > 1;
   const antigravity = shownGroups.find((entry) => entry.driver === "antigravity" && !entry.reporting.length);
-  const historyVersion = antigravity && open && visible ? state.usageRefreshRevision ?? 0 : undefined;
+  const pairedMachine = state.activeThreadId ? state.remoteSession?.environmentId : state.draft.environmentId;
+  const historyVersion = antigravity && open && visible && !pairedMachine ? state.usageRefreshRevision ?? 0 : undefined;
   const environmentId = state.environment?.environmentId;
   const [history, setHistory] = useState<{ environmentId: string | undefined; tokens: number | null }>();
   useEffect(() => {
@@ -99,7 +100,7 @@ export function AccountUsage({ state, request, visible }: { readonly state: Host
   const renderAntigravityNote = (entry: UsageGroup) => {
     if (entry.driver !== "antigravity" || entry.reporting.length) return null;
     const available = state.providers.some((provider) => provider.driver === entry.driver && provider.enabled && provider.installed);
-    const tokens = history?.environmentId === environmentId ? history?.tokens : null;
+    const tokens = !pairedMachine && history?.environmentId === environmentId ? history?.tokens : null;
     return <>{!notices.some((notice) => /^Antigravity:/i.test(notice)) ? <p className="usage-notice">{available ? "T3 Code has not reported Antigravity quota figures." : "Set up Antigravity in T3 Code’s provider settings."}</p> : null}
       {tokens != null ? <p className="account-plan subtle">{tokens.toLocaleString()} recorded tokens · last 7 days (UTC)</p> : null}</>;
   };

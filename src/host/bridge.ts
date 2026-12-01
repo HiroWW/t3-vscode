@@ -319,7 +319,7 @@ export class BridgeHandler {
           return { id: message.id, result: null };
         case "recordedAntigravityTokens":
           if (viewId !== SIDEBAR_VIEW_ID) throw new Error("Open Account & Usage to see usage history.");
-          return { id: message.id, result: await this.hostState.recordedAntigravityTokens() };
+          return { id: message.id, result: await this.hostState.recordedAntigravityTokens(viewId) };
         case "turnDiffSummary": {
           const sourceThreadId = stringParam(params, "sourceThreadId"), itemId = stringParam(params, "itemId");
           const [diff, merges] = await Promise.all([

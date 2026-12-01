@@ -187,6 +187,19 @@ test("The active remote thread exposes remoteSession and its own providers; loca
   assert.equal(state.providers[0]!.displayName, provider.displayName);
 });
 
+test("Primary Antigravity usage history is hidden in a paired session or draft", async (t) => {
+  const f = await fixture(); t.after(f.cleanup);
+  f.client.recordedAntigravityTokens = async () => 42;
+  assert.equal(await f.host.recordedAntigravityTokens(SIDEBAR_VIEW_ID), 42);
+  await f.host.chooseMachine(REMOTE.environmentId);
+  assert.equal(f.host.snapshot().draft.environmentId, REMOTE.environmentId);
+  assert.equal(await f.host.recordedAntigravityTokens(SIDEBAR_VIEW_ID), null);
+  await f.host.selectThread("remote-thread");
+  assert.equal(await f.host.recordedAntigravityTokens(SIDEBAR_VIEW_ID), null);
+  await f.host.selectThread("local-thread");
+  assert.equal(await f.host.recordedAntigravityTokens(SIDEBAR_VIEW_ID), 42);
+});
+
 const STUDIO = { ...REMOTE, httpBaseUrl: "https://studio.example:8443", enabled: true, expiresAt: null } as const;
 const DAY = 24 * 60 * 60 * 1000;
 

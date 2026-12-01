@@ -2868,7 +2868,10 @@ export class HostState {
     this.usageRefreshRevision += 1;
     this.emit();
   }
-  async recordedAntigravityTokens(): Promise<number | null> {
+  async recordedAntigravityTokens(viewId: string): Promise<number | null> {
+    const view = this.requireView(viewId);
+    const thread = this.findThread(view.activeThreadId);
+    if (thread ? this.remoteThread(thread.id) : this.draftMachine(view)) return null;
     return this.client.recordedAntigravityTokens().catch(() => null);
   }
   /** True while any view is sending or any live thread is running, so background work can stay out of the way. */

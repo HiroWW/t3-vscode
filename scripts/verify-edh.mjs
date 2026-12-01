@@ -22,6 +22,7 @@ const visualsOnly = process.argv.includes('--visuals-only');
 const cleanupOnly = process.argv.includes('--cleanup-only');
 const editorControlsOnly = process.argv.includes('--editor-controls-only');
 const undoOnly = process.argv.includes('--undo-only');
+const imageLinkOnly = process.argv.includes('--image-link-only');
 const screenshotsOnly = process.argv.includes('--screenshots-only');
 const testModel = process.env.T3_VSCODE_TEST_MODEL || 'gpt-6-luna';
 if (!setupOnly) {
@@ -338,6 +339,18 @@ try {
   } else if (screenshotsOnly) {
     const { captureReadme } = await import('./capture-readme.mjs');
     await captureReadme({ home, workbench, sidebar, findWebview, runCommand });
+  } else if (imageLinkOnly) {
+    const fixture = JSON.parse(await readFile(join(home, 'rich-chat-fixture.json'), 'utf8'));
+    const thread = `.thread[data-thread-id="${fixture.threadId}"]`;
+    await sidebar.wait(`document.querySelector(${JSON.stringify(thread)})`);
+    await sidebar.evaluate(`document.querySelector(${JSON.stringify(thread)}).click()`);
+    const chat = await findWebview('panel');
+    const link = 'a[href="native-link.png"]';
+    await chat.wait(`document.querySelector(${JSON.stringify(link)})`);
+    await chat.evaluate(`document.querySelector(${JSON.stringify(link)}).click()`);
+    const preview = await findWebview('image-preview');
+    await preview.wait('document.querySelector("img")?.naturalWidth > 0');
+    console.log('PASS: a PNG link in a chat opens a rendered image in a VS Code preview tab.');
   } else if (undoOnly) {
     const { verifyNativeUndo } = await import('./verify-native-undo.mjs');
     await verifyNativeUndo({ home, workbench, sidebar, findWebview, runCommand, environment });

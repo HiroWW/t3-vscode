@@ -10,7 +10,7 @@ import {
   PullRequestRef, SourceControlSignInInput, SourceControlAppAccessInput,
   GuestShareCreateInput, OrchestrationV2ForceStopThreadInput, CommandId, ProjectId, ThreadId, TurnItemId, OrchestrationV2Command, ScheduledTaskId, ScheduledTaskWebhookDeliveryId, ScheduledTaskUpsertInput, type ScheduledTask,
   OrchestrationV2ThreadLaunchInput, VcsCreateWorktreeInput, VcsListRefsInput, GitPreparePullRequestThreadInput, GitRunStackedActionInput, ServerSettingsPatch, type WorktreeSetupStreamEvent,
-  ORCHESTRATION_V2_WS_METHODS as V2, WS_METHODS,
+  ORCHESTRATION_V2_WS_METHODS as V2, UsageDay, WS_METHODS,
   McpAppCallToolInput, McpAppToolInfoInput, McpAppReadResourceInput, McpAppUpdateModelContextInput,
   PeerLinkCreateInput, PeerLinkRemoveInput, PeerLinkRequestAnswerInput, SecretRequestAnswerInput, SecretRequestError, EnvironmentAuthorizationError,
   ORCHESTRATION_PROTOCOL_HEADER, ORCHESTRATION_PROTOCOL_VERSION_TEXT,
@@ -365,6 +365,19 @@ export class T3Client {
   }
   searchPaths(cwd: string, query: string) {
     return this.run(this.requireSession().client[WS_METHODS.projectsSearchEntries]({ cwd, query, limit: 50 }));
+  }
+  async recordedAntigravityTokens(): Promise<number | null> {
+    const now = Date.now();
+    const day = (timestamp: number) => UsageDay.make(new Date(timestamp).toISOString().slice(0, 10));
+    const usage = await this.run(this.requireSession().client[WS_METHODS.serverGetUsageSummary]({
+      sinceDay: day(now - 6 * 86_400_000),
+      untilDay: day(now),
+      timeZone: "UTC",
+      provisional: true,
+    }).pipe(Effect.timeout("12 seconds")));
+    const buckets = usage.buckets.filter((bucket) => bucket.provider === "antigravity");
+    return buckets.length ? buckets.reduce((sum, { totals }) =>
+      sum + totals.uncachedInputTokens + totals.cachedInputTokens + totals.cacheCreationTokens + totals.outputTokens, 0) : null;
   }
   async refreshProviders(instanceId?: string, cwd?: string) {
     const payload = await this.run(this.requireSession().client[WS_METHODS.serverRefreshProviders]({

@@ -42,8 +42,8 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [Models and provider instances](#models-and-provider-instances) | Server catalogs with per-instance visibility and drag ordering saved in VS Code. | v0.0.1 | v0.1.16 |
 | [Model search and favorites](#model-search-and-favorites) | Searches visible models and saves favorites independently in VS Code. | v0.0.4 | v0.3.15 |
 | [Effort and permission controls](#effort-and-permission-controls) | Reasoning, Speed and Ultracode in the model picker; all four runtime modes in the composer. | v0.0.1 | v0.3.7 |
-| [Account usage](#account-usage) | Collapsed sidebar limits per provider, pooling or splitting hub accounts, refresh time and Status meters action. | v0.0.6 | v0.3.9 |
-| [Status bar meters](#status-bar-meters) | Shows pooled provider or per-account usage with configurable providers, accounts, windows and automatic refresh. | v0.0.7 | v0.3.7 |
+| [Account usage](#account-usage) | Sidebar limits across providers, pooling or splitting hub accounts and automatic refresh. | v0.0.6 | v0.3.15 (fork) |
+| [Status bar meters](#status-bar-meters) | Shows pooled provider or per-account usage with configurable providers, accounts, windows and automatic refresh. | v0.0.7 | v0.3.15 (fork) |
 | [Shared refresh settings](#shared-refresh-settings) | Minute-based default and usage/worktree overrides, including fractional intervals. | v0.2.0 | v0.2.0 |
 | [Native file links](#native-file-links) | Opens chat-linked files in VS Code's selected editors and jumps to linked text ranges. | v0.0.1 | v0.3.15 (fork) |
 | [Editor references](#editor-references) | Inserts file ranges with checkout-aware labels and preserved source URIs. | v0.0.4 | v0.2.0 |
@@ -1682,6 +1682,10 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 
 ### Account usage
 
+#### v0.3.15 (fork)
+
+- Show all providers together by default with a dropdown for individual limits. Refresh every provider automatically while the panel is visible. Antigravity can show recorded tokens when the server supplies no quota data.
+
 #### Unreleased — model filter removed; header dropdowns match
 
 - Remove the per-model usage filter added earlier in this cycle. The header had no room for a third
@@ -1769,6 +1773,10 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 
 ### Status bar meters
 
+#### v0.3.15 (fork)
+
+- Pin Claude, Antigravity and Codex by default in pooled mode. Keep a configured Antigravity instance visible and show its model quotas when reported.
+
 #### v0.3.7
 
 - Keep usage pins workspace-aware; legacy account pins continue to match their workspaces.
@@ -1836,7 +1844,7 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 
 #### v0.3.15 (fork)
 
-- Open file links without a line or range in VS Code's selected editor, including image previews and configured PDF viewers.
+- Open common image links in a dedicated image view, including Remote SSH paths. Unpositioned PDF links use VS Code's configured viewer.
 
 #### v0.3.15 — T3 Code 0.1.11 fixes
 

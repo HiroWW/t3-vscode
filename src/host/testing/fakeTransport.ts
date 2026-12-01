@@ -104,6 +104,7 @@ export class FakeTransport implements HostTransport {
   async searchThreads(query: string) { this.searches.push(query); return this.searchMatches; }
   async searchPaths(cwd: string, query: string) { this.pathSearches.push({ cwd, query }); return this.pathEntries; }
   async refreshProviders(instanceId?: string, cwd?: string) { this.providerRefreshes.push({ instanceId, cwd }); return { providers: this.config.providers }; }
+  async recordedAntigravityTokens(): Promise<number | null> { return null; }
   async getTurnDiff(id: string, from: number, to: number) { this.diffRequests.push({ id, from, to }); return { threadId: ThreadId.make(id), fromTurnCount: from, toTurnCount: to, diff: "" }; }
   captureTurnBaseline: HostTransport["captureTurnBaseline"] = async () => {};
   findTurnBaseline: HostTransport["findTurnBaseline"] = async () => "refs/t3/test/baseline";

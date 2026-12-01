@@ -13,9 +13,9 @@ import type { TurnDiff, TurnDiffFile } from "./turnDiff.js";
 import type { ReviewDiffFileContentsResult } from "@t3tools/contracts";
 import { parseDraftTransfer, type DraftTransfer } from "../shared/viewDraft.js";
 import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { homedir, tmpdir } from "node:os";
-import { imageFileName, parseImageBytes } from "./imageFiles.js";
+import { imageFileName, imagePreviewHtml, isPreviewImagePath, parseImageBytes } from "./imageFiles.js";
 import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts";
 import { searchPreferencePatch } from "../shared/sessionSearchPresentation.js";
 import { parseCustomSnooze } from "../shared/threadAttention.js";
@@ -93,7 +93,7 @@ export class BridgeHandler {
   private readonly showSettings: () => PromiseLike<unknown>;
   private readonly prompts: { rename: (title: string) => PromiseLike<string | undefined>; confirmDelete: (title: string) => PromiseLike<boolean>; snoozeUntil?: () => PromiseLike<string | undefined> };
   private readonly openDiff: (diff: TurnDiff, load: (file: TurnDiffFile) => Promise<ReviewDiffFileContentsResult>, path?: string) => Promise<void>;
-  private readonly viewActions: { openSessionTab?: (threadId: string, preview: boolean, sourceViewId?: string) => PromiseLike<string | void>; keepTab?: (viewId: string) => PromiseLike<unknown>; closeTaskTab?: (viewId: string) => void; editScheduledTask?: (request: ScheduledTaskEditorRequest, preview?: boolean) => PromiseLike<unknown> | unknown; openInTab?: (viewId: string, transfer?: DraftTransfer) => PromiseLike<unknown> | unknown; newChatTab?: (viewId: string) => PromiseLike<unknown> | unknown; newWorktreeChat?: (viewId: string, projectId: string, choice: unknown) => PromiseLike<unknown> | unknown; showUsage?: (viewId: string, accountKey?: string) => PromiseLike<unknown> | unknown; configureUsage?: () => PromiseLike<unknown>; addMachine?: (input: unknown) => PromiseLike<unknown>; environmentAction?: (action: string, environmentId?: string) => PromiseLike<unknown> };
+  private readonly viewActions: { openSessionTab?: (threadId: string, preview: boolean, sourceViewId?: string) => PromiseLike<string | void>; keepTab?: (viewId: string) => PromiseLike<unknown>; closeTaskTab?: (viewId: string) => void; editScheduledTask?: (request: ScheduledTaskEditorRequest, preview?: boolean) => PromiseLike<unknown> | unknown; openInTab?: (viewId: string, transfer?: DraftTransfer) => PromiseLike<unknown> | unknown; newChatTab?: (viewId: string) => PromiseLike<unknown> | unknown; newWorktreeChat?: (viewId: string, projectId: string, choice: unknown) => PromiseLike<unknown> | unknown; showUsage?: (viewId: string, accountKey?: string) => PromiseLike<unknown> | unknown; setUsagePanelOpen?: (open: boolean) => void; configureUsage?: () => PromiseLike<unknown>; addMachine?: (input: unknown) => PromiseLike<unknown>; environmentAction?: (action: string, environmentId?: string) => PromiseLike<unknown> };
   constructor(hostState: HostState, registry: WebviewRegistry, showSettings: () => PromiseLike<unknown> = async () => (await import("vscode")).commands.executeCommand("workbench.action.openSettings", "@ext:hungtienhuang.t3-vscode"),
     prompts: BridgeHandler["prompts"] = {
       rename: async (title: string): Promise<string | undefined> => (await import("vscode")).window.showInputBox({ title: "Rename thread", value: title, validateInput: (value) => value.trim() ? null : "Enter a title." }),
@@ -108,6 +108,7 @@ export class BridgeHandler {
       openInTab?: (viewId: string, transfer?: DraftTransfer) => PromiseLike<unknown> | unknown;
       newChatTab?: (viewId: string) => PromiseLike<unknown> | unknown; newWorktreeChat?: (viewId: string, projectId: string, choice: unknown) => PromiseLike<unknown> | unknown;
       showUsage?: (viewId: string, accountKey?: string) => PromiseLike<unknown> | unknown;
+      setUsagePanelOpen?: (open: boolean) => void;
       configureUsage?: () => PromiseLike<unknown>;
       addMachine?: (input: unknown) => PromiseLike<unknown>; environmentAction?: (action: string, environmentId?: string) => PromiseLike<unknown>;
     } = {}) { this.hostState = hostState; this.registry = registry; this.showSettings = showSettings; this.prompts = prompts; this.openDiff = openDiff; this.viewActions = viewActions; }
@@ -312,6 +313,13 @@ export class BridgeHandler {
         }
         case "conversationPullRequest": return { id: message.id, result: await this.hostState.conversationPullRequest(id(), stringParam(params, "operation"), Number(params.number), stringParam(params, "url")) };
         case "refreshUsage": await this.hostState.refreshUsage(); break;
+        case "setUsagePanelOpen":
+          if (viewId !== SIDEBAR_VIEW_ID || typeof params.open !== "boolean") throw new Error("Invalid usage panel state.");
+          this.viewActions.setUsagePanelOpen?.(params.open);
+          return { id: message.id, result: null };
+        case "recordedAntigravityTokens":
+          if (viewId !== SIDEBAR_VIEW_ID) throw new Error("Open Account & Usage to see usage history.");
+          return { id: message.id, result: await this.hostState.recordedAntigravityTokens() };
         case "turnDiffSummary": {
           const sourceThreadId = stringParam(params, "sourceThreadId"), itemId = stringParam(params, "itemId");
           const [diff, merges] = await Promise.all([
@@ -512,7 +520,10 @@ export class BridgeHandler {
           if (typeof params.path === "string") {
             // A workspace image resolves exactly as a chat file link does, so it cannot name a path a link could not.
             const link = resolveChatFileLink(params.path, this.hostState.workspaceForThread(threadId), this.hostState.isRemoteThread(threadId) ? null : undefined);
-            await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(this.hostState.localPathForThread(threadId, link.path)));
+            const uri = vscode.Uri.file(this.hostState.localPathForThread(threadId, link.path));
+            if (!isPreviewImagePath(uri.path)) throw new Error("Unsupported image file.");
+            await vscode.workspace.fs.stat(uri);
+            this.previewImage(vscode, uri);
             break;
           }
           // An image with no file behind it (tool output, an attachment) opens from a private temp copy.
@@ -522,7 +533,7 @@ export class BridgeHandler {
           this.imageFolder ??= mkdtemp(join(tmpdir(), "t3-vscode-image-")).catch((cause: unknown) => { this.imageFolder = undefined; throw cause; });
           const file = join(await this.imageFolder, `${++this.imageCount}-${imageFileName(params.name)}`);
           await writeFile(file, bytes, { mode: 0o600 });
-          await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(file));
+          this.previewImage(vscode, vscode.Uri.file(file));
           break;
         }
         case "openLink": await this.openLink(stringParam(params, "href"), typeof params.threadId === "string" ? params.threadId : this.hostState.snapshot(viewId).activeThreadId ?? undefined); break;
@@ -549,10 +560,16 @@ export class BridgeHandler {
     const link = resolveChatFileLink(href, this.hostState.workspaceForThread(threadId), this.hostState.isRemoteThread(threadId) ? null : undefined);
     const target = { ...link, path: this.hostState.localPathForThread(threadId, link.path) };
     const uri = vscode.Uri.file(target.path);
-    if (!target.line) {
+    const isImage = isPreviewImagePath(uri.path);
+    if (!target.line || isImage) {
       const stat = await Promise.resolve(vscode.workspace.fs.stat(uri)).catch(() => undefined);
       if (stat && stat.type & vscode.FileType.Directory) { await vscode.commands.executeCommand("revealInExplorer", uri); return; }
-      // Let VS Code choose the registered editor, including image and PDF previews.
+      if (isImage) {
+        if (!stat) throw new Error(`Image file is unavailable: ${basename(uri.fsPath)}`);
+        this.previewImage(vscode, uri);
+        return;
+      }
+      // Let VS Code choose the registered editor for PDF and other files.
       await vscode.commands.executeCommand("vscode.open", uri, { preview: true });
       return;
     }
@@ -561,6 +578,13 @@ export class BridgeHandler {
     const position = new vscode.Position(target.line - 1, (target.column ?? 1) - 1);
     const end = target.endLine ? new vscode.Position(target.endLine - 1, target.endColumn === undefined ? document.lineAt(Math.min(document.lineCount - 1, target.endLine - 1)).text.length : target.endColumn - 1) : position;
     editor.selection = new vscode.Selection(position, end); editor.revealRange(new vscode.Range(position, end));
+  }
+  private previewImage(vscode: typeof import("vscode"), uri: vscode.Uri): void {
+    // Webview resources keep the remote filesystem authority across Remote SSH.
+    const panel = vscode.window.createWebviewPanel("t3.imagePreview", basename(uri.fsPath), vscode.ViewColumn.Active, {
+      localResourceRoots: [vscode.Uri.file(dirname(uri.fsPath))],
+    });
+    panel.webview.html = imagePreviewHtml(String(panel.webview.asWebviewUri(uri)), panel.webview.cspSource);
   }
   pushState(): void { this.registry.pushStates((viewId) => this.hostState.snapshot(viewId)); }
 }

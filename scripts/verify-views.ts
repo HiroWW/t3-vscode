@@ -46,6 +46,7 @@ client.config = { providers: [
   { ...firstProvider, instanceId: ProviderInstanceId.make("claude"), driver: ProviderDriverKind.make("claudeAgent"), displayName: "Claude", models: [{ slug: "claude-sonnet", name: "Claude Sonnet", isCustom: false, capabilities: { optionDescriptors: [{ id: "effort", type: "select", label: "Effort", promptInjectedValues: ["ultrathink"], options: [{ id: "high", label: "High", isDefault: true }, { id: "ultrathink", label: "Ultrathink" }] }] } }] },
 ] };
 let settingsOpened = 0;
+let usagePanelOpen = false;
 let renamesRequested = 0;
 let deleteConfirmed = false;
 const keptTabs: string[] = []; const closedTaskTabs: string[] = [];
@@ -58,7 +59,7 @@ const registry = new WebviewRegistry(); const bridge = new BridgeHandler(host, r
   const target = sideChatTestTabs?.get(threadId);
   if (target) { await host.selectThread(threadId, target); return target; }
   openedSessions.push(threadId); await host.selectThread(threadId);
-}, keepTab: async (id) => { keptTabs.push(id); }, closeTaskTab: id => { closedTaskTabs.push(id); }, openInTab: (id) => { openedSessions.push(host.snapshot(id).activeThreadId); }, showUsage: (_id, key) => { registry.postWhenReady(SIDEBAR_VIEW_ID, Events.showUsage, key); } });
+}, keepTab: async (id) => { keptTabs.push(id); }, closeTaskTab: id => { closedTaskTabs.push(id); }, openInTab: (id) => { openedSessions.push(host.snapshot(id).activeThreadId); }, showUsage: (_id, key) => { registry.postWhenReady(SIDEBAR_VIEW_ID, Events.showUsage, key); }, setUsagePanelOpen: (open) => { usagePanelOpen = open; } });
 const views = new Map<string, FakeWebview>(); const sinks = new Map<string, Set<ServerResponse>>();
 for (const id of [SIDEBAR_VIEW_ID, "tab-one", "tab-two", "tab-three", "tab-narrow", "task-tab-one", "task-tab-two"]) {
   if (id !== SIDEBAR_VIEW_ID) host.registerView(id);
@@ -724,6 +725,9 @@ try {
   assert.equal(client.threadHandlers.has(childId), false);
   console.log("PASS: right-click and keyboard history menus target their row, native rename/cancelled delete preserve selections; response fork inherits history only in its own tab; confirmed delete releases the child's projection.");
   // New navigation, command menus and per-turn diffs use the same actual bridge.
+  const antigravity = { ...firstProvider, instanceId: ProviderInstanceId.make("antigravity"), driver: ProviderDriverKind.make("antigravity"), displayName: "Antigravity", installed: false };
+  client.config = { ...client.config, providers: [...client.config.providers, antigravity] };
+  client.recordedAntigravityTokens = async () => 1234;
   client.config = { providers: client.config.providers.map((provider) => ({ ...provider, workspaceSnapshots: [{ cwd: "/tmp/t3-vscode", checkedAt: "2026-10-06T12:00:00Z", slashCommands: [{ name: "compact", description: "Summarize the conversation" }], skills: [{ name: "Review", description: "Review code changes", path: "/tmp/review", enabled: true }] }],
     ...(provider.instanceId === "codex-personal" ? { usageLimits: { checkedAt: "2026-10-06T12:00:00Z", windows: [{ id: "weekly", kind: "weekly", label: "Weekly", usedPercent: 9, resetsAt: "2026-10-13T12:00:00Z" }] } } : {}) })) };
   client.onConfig?.(client.config as Parameters<NonNullable<typeof client.onConfig>>[0]);
@@ -733,6 +737,11 @@ try {
   await accountSidebar.locator(".dedicated-sessions").waitFor();
   assert.equal(await accountSidebar.locator(".account-usage").evaluate(element => (element as HTMLDetailsElement).open), false);
   await accountSidebar.locator(".account-usage > summary").click();
+  await accountSidebar.getByRole("region", { name: "Antigravity (AGV)", exact: true }).getByText(/recorded tokens/).waitFor();
+  assert.equal(await accountSidebar.getByRole("combobox", { name: "Usage provider" }).inputValue(), "all");
+  assert.equal(await accountSidebar.getByRole("region", { name: "Claude", exact: true }).isVisible(), true);
+  assert.equal(await accountSidebar.getByRole("region", { name: "Codex", exact: true }).isVisible(), true);
+  assert.equal(usagePanelOpen, true);
   await accountSidebar.getByRole("combobox", { name: "Usage provider" }).selectOption("group:codex");
   await accountSidebar.locator('.account-usage time[datetime="2026-10-06T12:00:00Z"]').waitFor();
   client.config = { ...client.config, providers: client.config.providers.map(provider => provider.instanceId === "codex-personal" ? { ...provider, usageLimits: { ...provider.usageLimits!, checkedAt: "2026-10-06T12:01:00Z" } } : provider) };
@@ -805,7 +814,11 @@ try {
   client.config = configBeforeHub;
   client.onConfig?.(client.config as Parameters<NonNullable<typeof client.onConfig>>[0]);
   await accountSidebar.getByRole("combobox", { name: "Usage provider" }).selectOption("group:codex");
+  const panelEvents = () => accountSidebar.evaluate(() => (window as unknown as { __completed: Array<{ method: string }> }).__completed.filter((entry) => entry.method === "setUsagePanelOpen").length);
+  const panelEventsBeforeClose = await panelEvents();
   await accountSidebar.locator(".account-usage > summary").click();
+  await accountSidebar.waitForFunction((before) => (window as unknown as { __completed: Array<{ method: string }> }).__completed.filter((entry) => entry.method === "setUsagePanelOpen").length > before, panelEventsBeforeClose);
+  assert.equal(usagePanelOpen, false);
   client.pathEntries = { entries: [{ path: "src/example.ts", kind: "file" }, { path: "src/utils", kind: "directory" }], truncated: false };
   const input = second.getByRole("textbox", { name: "Message", exact: true });
   await input.fill("/");

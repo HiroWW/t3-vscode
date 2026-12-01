@@ -64,7 +64,8 @@ export function usageAccounts(state: HostStateSnapshot): ReadonlyArray<UsageAcco
       label: `${account.displayName || account.email || account.sourceLabel || account.driver}${workspaceId ? ` · ${workspaceId}` : ""}`,
       brand: providerBrand(account.driver, account.displayName ?? "") });
   }
-  for (const provider of state.providers.filter((provider) => provider.enabled && provider.installed)) {
+  // Keep a configured Antigravity instance visible while its runtime is missing.
+  for (const provider of state.providers.filter((provider) => provider.enabled && (provider.installed || provider.driver === "antigravity"))) {
     const key = resolvedProviderKey(provider);
     if (accounts.has(key)) continue;
     const workspaceId = provider.auth?.workspaceId;
@@ -90,7 +91,10 @@ const rank = (window: UsageWindow) => window.kind === "session" ? 0 : window.kin
  */
 export function accountWindows(account: UsageAccount): ReadonlyArray<MeterRow> {
   const reported = account.limits.unavailable ? [] : account.limits.windows.map((window, index) => ({ window, index })).sort((left, right) => rank(left.window) - rank(right.window) || left.index - right.index);
-  if (!reported.length) return primaryRows.map((row) => ({ window: null, label: row.label, short: row.short, primary: true }));
+  if (!reported.length) {
+    if (account.driver === "antigravity") return [{ window: null, label: "Quota", short: "Quota", primary: true }];
+    return primaryRows.map((row) => ({ window: null, label: row.label, short: row.short, primary: true }));
+  }
   const seen = new Set<string>();
   // An account reporting only model-specific weeks still needs a general Week, so the first one stands in for it.
   const standIn = reported.some(({ window }) => window.kind === "weekly" && generalWeekly(window)) ? undefined : reported.find(({ window }) => window.kind === "weekly")?.window;
@@ -111,8 +115,11 @@ export function resolveMeterWindows(value: unknown): ReadonlyArray<MeterWindow> 
   return (["session", "week", "modelWeeks", "month"] as const).filter((window) => value.includes(window));
 }
 export function meterText(account: UsageAccount, windows: ReadonlyArray<MeterWindow> = DEFAULT_METER_WINDOWS): string {
-  // Windows no meter can show (kind "other") leave the account as unavailable rather than deselected.
-  const all = accountWindows(account).filter((row) => meterWindow(row) !== undefined);
+  const rows = accountWindows(account);
+  const all = rows.filter((row) => meterWindow(row) !== undefined);
+  // Antigravity can report model-specific quota buckets without a standard period.
+  const quotas = account.driver === "antigravity" ? rows.flatMap((row) => row.window?.kind === "other" ? [remainingPercent(row.window)] : []) : [];
+  if (!all.length && quotas.length) return windows.length ? `Quota ${Math.min(...quotas)}%` : "No selected window";
   if (!all.length) return "Usage unavailable";
   const reported = all.filter((row) => windows.includes(meterWindow(row)!));
   if (!reported.length) return "No selected window";
@@ -191,7 +198,7 @@ export function usageGroups(state: HostStateSnapshot, now = Date.now()): Readonl
       : accounts.find((account) => account.plan)?.plan;
     const source = sources.join(", ") || undefined;
     const brand = accounts[0]!.brand;
-    return { key: groupKey(driver), driver, brand, label: BRAND_LABELS[brand] ?? accounts[0]!.label, reporting, accounts, plan, source };
+    return { key: groupKey(driver), driver, brand, label: driver === "antigravity" ? "Antigravity (AGV)" : BRAND_LABELS[brand] ?? accounts[0]!.label, reporting, accounts, plan, source };
   });
 }
 export const groupOf = (groups: ReadonlyArray<UsageGroup>, key: string | undefined) =>

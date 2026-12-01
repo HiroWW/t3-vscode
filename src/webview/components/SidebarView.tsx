@@ -35,7 +35,7 @@ export function SidebarView({ state, usageRequest, taskRequest, navigationReques
   const draft = editing ? drafts[editing] : undefined;
   return <div className="sidebar-view">
     <div className="sidebar-front" style={{ display: draft ? "none" : "flex" }}>
-      <AccountUsage state={state} request={usageRequest} />
+      <AccountUsage state={state} request={usageRequest} visible={!draft} />
       <EnvironmentsSection state={state} />
       <ProviderSetupNotice state={state} />
       <div className="sidebar-tabs" ref={tabs} role="tablist" aria-label="Session, worktree and task managers" onKeyDown={(event) => {

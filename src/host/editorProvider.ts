@@ -75,12 +75,14 @@ export class T3WebviewProvider implements vscode.WebviewViewProvider, vscode.Cus
   private readonly registry: WebviewRegistry;
   private readonly bridge: BridgeHandler;
   private readonly host: HostState;
+  private readonly onSidebarVisible: ((visible: boolean, reset: boolean) => void) | undefined;
 
-  constructor(extensionUri: vscode.Uri, registry: WebviewRegistry, bridge: BridgeHandler, host: HostState, selectionStorage?: vscode.Memento) {
+  constructor(extensionUri: vscode.Uri, registry: WebviewRegistry, bridge: BridgeHandler, host: HostState, selectionStorage?: vscode.Memento, onSidebarVisible?: (visible: boolean, reset: boolean) => void) {
     this.extensionUri = extensionUri;
     this.registry = registry;
     this.bridge = bridge;
     this.host = host;
+    this.onSidebarVisible = onSidebarVisible;
     this.selectionStorage = selectionStorage;
     this.restoredSelections = selectionStorage?.get<Record<string, string>>("editorSessionSelections", {}) ?? {};
   }
@@ -94,8 +96,18 @@ export class T3WebviewProvider implements vscode.WebviewViewProvider, vscode.Cus
     webviewView.webview.html = this.htmlFor(webviewView.webview, "sidebar");
     // Hidden views skip state pushes and catch up when shown again.
     this.registry.setVisible(id, webviewView.visible);
-    webviewView.onDidChangeVisibility(() => { if (this.sidebar === webviewView) this.registry.setVisible(id, webviewView.visible); });
-    webviewView.onDidDispose(() => { if (this.sidebar === webviewView) { this.registry.remove(id); this.sidebar = undefined; } });
+    this.onSidebarVisible?.(webviewView.visible, true);
+    webviewView.onDidChangeVisibility(() => {
+      if (this.sidebar !== webviewView) return;
+      this.registry.setVisible(id, webviewView.visible);
+      this.onSidebarVisible?.(webviewView.visible, false);
+    });
+    webviewView.onDidDispose(() => {
+      if (this.sidebar !== webviewView) return;
+      this.registry.remove(id);
+      this.sidebar = undefined;
+      this.onSidebarVisible?.(false, true);
+    });
     this.updateTitles();
   }
 

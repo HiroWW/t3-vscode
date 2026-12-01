@@ -70,11 +70,12 @@ if (process.argv.includes("--seed")) {
     for (let index = 0; index < 12; index++) add({ type: "command_execution", input: index === 0 ? "printf 'command height verification with a long single line'" : `echo verification-${index}`, output: index === 0 ? Array.from({ length: 80 }, (_, line) => `Output line ${line}`).join("\n") : `verification-${index}`, exitCode: 0 });
     add({ type: "reasoning", text: "Collapsed reasoning verification", streaming: false });
     add({ type: "dynamic_tool", toolName: "html_render", input: {}, output: { htmlRender: { attachmentId: htmlAttachmentId, title: "Actual T3 navigation mockup", height: 1650, heights: [[360, 1422], [728, 728]] } } });
-    add({ type: "assistant_message", messageId: randomUUID(), streaming: false, text: "Inline math: $p(y\\mid x)=\\operatorname{softmax}(Wx+b)$.\n\n$$\\mathcal{L}=-\\frac1N\\sum_{i=1}^N\\log p(y_i\\mid x_i)$$\n\n\\[\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\]\n\n```mermaid\nflowchart LR\nInput --> Encoder --> Prediction\n```\n\n![Local diagram](visual-image.svg)" });
+    add({ type: "assistant_message", messageId: randomUUID(), streaming: false, text: "Inline math: $p(y\\mid x)=\\operatorname{softmax}(Wx+b)$.\n\n$$\\mathcal{L}=-\\frac1N\\sum_{i=1}^N\\log p(y_i\\mid x_i)$$\n\n\\[\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}\\]\n\n```mermaid\nflowchart LR\nInput --> Encoder --> Prediction\n```\n\n![Local diagram](visual-image.svg)\n\n[Open native PNG](native-link.png)" });
     items.forEach((item) => Schema.decodeUnknownSync(OrchestrationV2TurnItemJson)(item));
     const attachments = join(home, "userdata/attachments"); await mkdir(attachments, { recursive: true });
     await writeFile(join(attachments, `${imageAttachmentId}.png`), png);
     await writeFile(join(home, "clipboard-fixture.png"), png);
+    await writeFile(join(home, "workspace/native-link.png"), png);
     await writeFile(join(attachments, `${htmlAttachmentId}.html`), await readFile(new URL("../docs/mockups/timeline-minimap.html", import.meta.url)));
     await writeFile(join(home, "workspace/visual-image.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80"><rect width="240" height="80" fill="#165ba8"/><text x="20" y="48" fill="white">Inline diagram</text></svg>');
     await writeFile(join(home, "rich-chat-items.json"), JSON.stringify(items));

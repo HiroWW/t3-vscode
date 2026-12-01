@@ -94,10 +94,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     newWorktreeChat: (id, projectId, choice) => provider.createNewPanel(id, projectId, choice),
     editScheduledTask: (request, preview) => provider.editScheduledTask(request, preview),
     showUsage: (id, key) => provider.showUsage(key, id), configureUsage: () => meters.configure(),
+    setUsagePanelOpen: (open) => meters.setPanelOpen(open),
     addMachine: (input) => environmentControls.addMachine(input),
     environmentAction: (action, environmentId) => environmentControls.environmentAction(action, environmentId),
   });
-  provider = new T3WebviewProvider(context.extensionUri, registry, bridge, hostState, context.workspaceState);
+  provider = new T3WebviewProvider(context.extensionUri, registry, bridge, hostState, context.workspaceState, (visible, reset) => meters.setSidebarVisible(visible, reset));
   const notifications = new InputNotificationTracker();
   const unlisten = hostState.onDidChangeState((state) => {
     bridge.pushState();

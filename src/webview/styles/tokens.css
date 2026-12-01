@@ -508,6 +508,8 @@ body.vscode-high-contrast .session-tree-row:has(> .thread.active), body.vscode-h
 .account-usage-update > .account-source + small { flex: none; }
 .usage-account-choice { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 4px 0 2px; }
 .usage-account-choice select { flex: 1; min-width: 0; max-width: 100%; background: var(--vscode-dropdown-background, var(--card)); color: var(--vscode-dropdown-foreground, var(--foreground)); border: 1px solid var(--vscode-dropdown-border, var(--input)); padding: 3px; font-size: .75rem; }
+.account-provider-group + .account-provider-group { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+.account-provider-heading { display: flex; align-items: center; gap: 5px; font-size: .75rem; overflow-wrap: anywhere; }
 .account-limit { margin: 6px 0 0; }
 .account-limit > div:first-child { display: flex; justify-content: space-between; gap: 5px; min-width: 0; font-size: .6875rem; }
 /* A provider can name its own window, so the label has to yield rather than widen the panel. */

@@ -51,7 +51,7 @@ Settings live in **Preferences → Settings → Extensions → T3 VSCode**, grou
 | Usage: Pinned Accounts | `t3-vscode.usage.pinnedAccounts` | `[]` | Accounts always shown in the status bar (per-account meters); when pooled, each pins its provider. |
 | Usage: Panel Accounts | `t3-vscode.usage.panelAccounts` | `pooled` | Account & Usage shows a provider's accounts averaged (`pooled`) or as one bar each (`perAccount`). |
 | Usage: Status Bar Accounts | `t3-vscode.usage.statusBarAccounts` | `pooled` | One status meter per provider (`pooled`) or per pinned account (`perAccount`). |
-| Usage: Pinned Providers | `t3-vscode.usage.pinnedProviders` | `[]` | Provider drivers always shown in the status bar when pooled, such as `claudeAgent`. |
+| Usage: Pinned Providers | `t3-vscode.usage.pinnedProviders` | Claude, Antigravity and Codex | Provider drivers shown in the status bar when pooled. |
 | Usage: Status Bar Windows | `t3-vscode.usage.statusBarWindows` | `["session", "week", "month"]` | Windows the status meters show; add `modelWeeks` for quotas such as Weekly Fable. |
 | Refresh: Default Interval Minutes | `t3-vscode.refresh.defaultIntervalMinutes` | `10` | Shared periodic refresh interval for usage and worktrees. Fractional minutes are supported; `0` disables periodic refresh. |
 | Refresh: Usage Interval Minutes | `t3-vscode.refresh.usageIntervalMinutes` | `null` | Inherit the default unless overridden. Usage adds up to 20% jitter. Explicit legacy seconds settings remain effective until overridden or reset. |
@@ -130,9 +130,9 @@ An already-missing environment only updates its record; it never causes checkout
 
 ## Account and usage meters
 
-**Account & Usage** starts collapsed. Expand it to refresh limits and see the selected provider's reported update time. In **Per account**, when a provider reports more than one kind of limit, click a window's title (Session, Week, Fable, Month…) to fold it; a folded window keeps the lowest remaining share on its title line. Folded windows are remembered. **Pooled** windows are one line each and do not fold.
+**Account & Usage** starts collapsed. Expand it to see all providers and their reported update times. Choose a provider in the dropdown to focus on its limits. In **Per account**, when a provider reports more than one kind of limit, click a window's title (Session, Week, Fable, Month…) to fold it; a folded window keeps the lowest remaining share on its title line. Folded windows are remembered. **Pooled** windows are one line each and do not fold.
 
-The dropdown lists providers (Claude, Codex…). Each combines its own harness account with every account a usage hub configured in T3 (**Settings → Usage providers**, such as CLI Proxy) reports for it; T3 VSCode needs no setup of its own. With several accounts, a small dropdown beside Refresh switches between **Pooled** (each window's average remaining, with the soonest account's reset; hover the reset to see which account) and **Per account** (one equal-length bar per account in every window; hover a bar for its email). A harness signed in with an API key reports no limits, so its windows read “unavailable” without an error; a hub that cannot be read still shows its error.
+Claude, Antigravity (AGV), and Codex can appear together in the panel and in the pooled status bar. Antigravity shows quota windows when the T3 server reports them. When quota figures are unavailable, its panel can show recorded tokens from the last seven UTC days. Each combines its own harness account with every account a usage hub configured in T3 (**Settings → Usage providers**, such as CLI Proxy) reports for it; T3 VSCode needs no setup of its own. With several accounts, a small dropdown beside Refresh switches between **Pooled** (each window's average remaining, with the soonest account's reset; hover the reset to see which account) and **Per account** (one equal-length bar per account in every window; hover a bar for its email). A harness signed in with an API key reports no limits, so its windows read “unavailable” without an error; a hub that cannot be read still shows its error.
 
 The status bar shows a small provider icon followed by reported session/week/month percentages, such as `S 94% · W 77% · M 72%`. Unreported windows are omitted; a single window uses its full name, such as `Week 77%`, and no reported windows show `Usage unavailable`. Hover for all windows and reset times, or click to expand Account & Usage for that provider. Use the Command Palette's **T3 VSCode: Configure Status Meters** command or **Status meters** in Account & Usage to choose pooled or per-account meters, follow the focused chat, pin providers or accounts, and pick which windows appear. A pooled meter's tooltip lists each account. **T3 VSCode: Refresh Usage Meters** refreshes the figures immediately rather than waiting for the interval.
 
@@ -143,8 +143,8 @@ Usage refreshes once when T3 VSCode connects and then inherits **Refresh: Defaul
 A refresh makes T3 rescan provider transcripts and re-probe provider instances, which competes with sending a message on the same server:
 
 - A refresh that falls due while a message is being sent or a response is running waits until the session goes idle, which makes a delay far less likely rather than impossible — a refresh already under way cannot be called back. One is forced through anyway once the meters are about five intervals stale, so the meters cannot freeze during a long run.
-- While no status-bar meter is displayed, automatic refreshes pause entirely, and the waiting refresh runs as soon as a meter appears. Account & Usage then updates only when you refresh it with its own button.
-- An automatic refresh is scoped to what is displayed. With exactly one meter shown it targets that account's provider instance, so the other accounts listed in Account & Usage do not advance on their own; with several meters shown it sweeps every instance. The Account & Usage **Refresh usage** button and the **Check providers** action in provider setup always sweep every instance.
+- Automatic refreshes run while Account & Usage is visible or a status-bar meter is displayed. A pending refresh resumes when the panel or a meter appears.
+- While Account & Usage is visible, automatic refreshes cover every provider. With the panel closed, one visible meter targets its provider instance and several meters refresh every instance. The Account & Usage **Refresh usage** button and the **Check providers** action in provider setup always sweep every instance.
 
 Shared credentials are deduplicated; separate subscriptions keep separate meters.
 
@@ -160,7 +160,7 @@ Closing a newly created chat without typing, adding a reference/attachment or se
 
 Message footers show their recorded date and time in your local timezone. Assistant icons precede the timestamp on the left; your timestamp precedes Copy on the right. Hover the time for its full date and timezone.
 
-Use **Fork** at the end of a settled assistant run to continue from that run in a new conversation. Interim answers keep their Copy action; they do not offer a separate fork point. The fork opens in that view and preserves the source conversation; the button is available when T3 supports native forking or its portable history fallback. File links in chat open in the editor associated with the file type. VS Code previews images and uses your configured PDF viewer for PDFs. Text links can jump to a line or range such as `src/main.ts#L24-L25`.
+Use **Fork** at the end of a settled assistant run to continue from that run in a new conversation. Interim answers keep their Copy action; they do not offer a separate fork point. The fork opens in that view and preserves the source conversation; the button is available when T3 supports native forking or its portable history fallback. Common image links open in the extension's image preview, including in Remote SSH. VS Code uses your configured PDF viewer for PDFs. Text links can jump to a line or range such as `src/main.ts#L24-L25`.
 
 ### Pull requests on conversations
 

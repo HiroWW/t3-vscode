@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { imageFileName, parseImageBytes } from "./imageFiles.js";
+import { imageFileName, imagePreviewHtml, isPreviewImagePath, parseImageBytes } from "./imageFiles.js";
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]).toString("base64");
 
@@ -17,4 +17,12 @@ test("An image file name comes from its label without escaping the folder", () =
   assert.equal(imageFileName(".."), "image.png");
   assert.equal(imageFileName(undefined), "image.png");
   assert.equal(imageFileName("a\\b:c"), "a-b-c.png");
+});
+
+test("Image previews recognize mixed-case formats and escape webview resource attributes", () => {
+  assert.equal(isPreviewImagePath("/figures/sr7a_highJ_check.PNG"), true);
+  assert.equal(isPreviewImagePath("/figures/image.png.txt"), false);
+  const html = imagePreviewHtml('https://example.test/a.png?file="a"&b=1', "https://*.vscode-cdn.net");
+  assert.ok(html.includes('src="https://example.test/a.png?file=&quot;a&quot;&amp;b=1"'));
+  assert.match(html, /default-src 'none'; img-src https:\/\/\*\.vscode-cdn\.net/);
 });

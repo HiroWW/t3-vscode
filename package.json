@@ -354,7 +354,7 @@
             "items": {
               "type": "string"
             },
-            "default": [],
+            "default": ["claudeAgent", "antigravity", "codex"],
             "scope": "window",
             "markdownDescription": "Provider drivers (for example `claudeAgent`, `codex`) to keep in the status bar when meters are pooled. Use [Configure Status Meters](command:t3-vscode.configureUsage) to choose.",
             "order": 5
@@ -376,7 +376,7 @@
             "default": 600,
             "minimum": 0,
             "scope": "window",
-            "markdownDescription": "How often, in seconds, to refresh provider usage for the status bar meters while connected. Each wait adds up to 20% random jitter, so the default 600 means 600 to 720 seconds. Usage is also refreshed once when T3 VSCode connects. A refresh that falls due while a message is being sent or a response is running waits for the session to go idle, so it is far less likely to delay your messages; one is forced through once the meters are five intervals stale. Automatic refreshes also pause while no meter is displayed, and the waiting refresh runs as soon as one appears. Values from 1 to 14 are raised to 15; `0` disables periodic refresh. Changes apply immediately.",
+            "markdownDescription": "How often, in seconds, to refresh provider usage for the status bar meters while connected. Each wait adds up to 20% random jitter, so the default 600 means 600 to 720 seconds. Usage is also refreshed once when T3 VSCode connects. A refresh that falls due while a message is being sent or a response is running waits for the session to go idle, so it is far less likely to delay your messages; one is forced through once the meters are five intervals stale. Automatic refreshes pause when Account & Usage is closed and no meter is displayed. Values from 1 to 14 are raised to 15; `0` disables periodic refresh. Changes apply immediately.",
             "order": 7,
             "included": false,
             "markdownDeprecationMessage": "Use `#t3-vscode.refresh.usageIntervalMinutes#` (in minutes). Explicit legacy values remain active until a usage override is set."
@@ -403,7 +403,7 @@
             "default": null,
             "minimum": 0,
             "scope": "window",
-            "markdownDescription": "Usage refresh interval in minutes. Leave unset or `null` to inherit the default (or an explicitly configured legacy usage interval). Fractional minutes are supported. `0` disables periodic refresh; connection and manual refreshes still run. Each wait adds up to 20% jitter. Refreshes wait while no meter is displayed or a session is busy, with a refresh forced after five intervals of staleness. Changes apply immediately.",
+            "markdownDescription": "Usage refresh interval in minutes. Leave unset or `null` to inherit the default (or an explicitly configured legacy usage interval). Fractional minutes are supported. `0` disables periodic refresh; connection and manual refreshes still run. Each wait adds up to 20% jitter. Refreshes wait when Account & Usage is closed and no meter is displayed. Busy sessions defer a refresh until idle or five intervals of staleness. Changes apply immediately.",
             "order": 2
           },
           "t3-vscode.refresh.worktreeIntervalMinutes": {

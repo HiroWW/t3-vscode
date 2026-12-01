@@ -4,6 +4,24 @@ import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts";
 import { harness, provider } from "../host/testing/fakeTransport.js";
 import { accountPinMatches, updatedAccountPins, usageAccountName, accountWindows, groupOf, groupTitle, meterText, perAccountRows, pooledAccount, resolveMeterWindows, selectedUsageAccounts, soonestReset, usageAccounts, usageGroups, usageNotices, usageRefreshTarget } from "./usage.js";
 
+test("An enabled Antigravity stays visible without quotas and shows unclassified quota buckets when reported", async (t) => {
+  const { host } = await harness(); t.after(() => host.dispose());
+  const antigravity = { ...provider, instanceId: ProviderInstanceId.make("antigravity"), driver: ProviderDriverKind.make("antigravity"), displayName: "Antigravity", installed: false };
+  const state = { ...host.snapshot(), providers: [antigravity] };
+  const [group] = usageGroups(state);
+  assert.equal(group?.label, "Antigravity (AGV)");
+  assert.equal(accountWindows(pooledAccount(group!))[0]?.label, "Quota");
+  assert.equal(meterText(pooledAccount(group!)), "Usage unavailable");
+  assert.deepEqual(usageGroups({ ...state, providers: [{ ...antigravity, enabled: false }] }), []);
+  const [reported] = usageGroups({ ...state, providers: [{ ...antigravity, installed: true, usageLimits: {
+    checkedAt: "2026-10-06T00:00:00Z", windows: [
+      { id: "gemini-quota", kind: "other", label: "Gemini", usedPercent: 30 },
+      { id: "3p-quota", kind: "other", label: "Third-party models", usedPercent: 60 },
+    ],
+  } }] });
+  assert.equal(meterText(pooledAccount(reported!)), "Quota 40%");
+});
+
 test("Meters keep subscriptions separate, deduplicate shared accounts and preserve missing quota windows", async (t) => {
   const { host } = await harness(); t.after(() => host.dispose());
   const first = { ...provider, instanceId: ProviderInstanceId.make("codex-personal"), driver: ProviderDriverKind.make("codex"), displayName: "Personal",

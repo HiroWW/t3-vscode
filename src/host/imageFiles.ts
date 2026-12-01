@@ -1,6 +1,17 @@
 /** Largest image the webview may hand the host to save or open; well above any transcript image. */
 export const MAX_IMAGE_BYTES = 64 * 1024 * 1024;
 
+export const isPreviewImagePath = (path: string): boolean => /\.(?:apng|avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(path);
+
+export function imagePreviewHtml(source: string, cspSource: string): string {
+  const attribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${attribute(cspSource)}; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>body { margin: 0; min-height: 100vh; display: grid; place-items: center; } img { max-width: 100%; max-height: 100vh; object-fit: contain; }</style>
+</head><body data-surface="image-preview"><img src="${attribute(source)}" alt="Image preview"></body></html>`;
+}
+
 /** Decodes the base64 PNG the webview sends, refusing anything that is not a bounded PNG. */
 export function parseImageBytes(data: unknown): Uint8Array {
   if (typeof data !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) throw new Error("Invalid image data.");

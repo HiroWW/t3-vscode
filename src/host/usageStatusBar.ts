@@ -24,6 +24,8 @@ export class UsageStatusBar implements vscode.Disposable {
   private readonly busy: () => boolean;
   private readonly timer: ReturnType<typeof setInterval>;
   private readonly refresher: UsageRefreshScheduler;
+  private panelOpen = false;
+  private sidebarVisible = false;
   /** Provider instance a background refresh should target, or undefined to sweep every instance. */
   private target: string | undefined;
   constructor(state: () => HostStateSnapshot, refresh: (instanceId?: string) => Promise<void>, busy: () => boolean = () => false) {
@@ -31,6 +33,17 @@ export class UsageStatusBar implements vscode.Disposable {
     this.busy = busy;
     this.timer = setInterval(() => this.update(), 60_000);
     this.refresher = new UsageRefreshScheduler(() => refresh(this.target));
+  }
+  setPanelOpen(open: boolean): void {
+    if (open === this.panelOpen) return;
+    this.panelOpen = open;
+    this.update();
+  }
+  setSidebarVisible(visible: boolean, reset: boolean): void {
+    if (visible === this.sidebarVisible && !(reset && this.panelOpen)) return;
+    this.sidebarVisible = visible;
+    if (reset) this.panelOpen = false;
+    this.update();
   }
   update(): void {
     const state = this.state();
@@ -40,9 +53,10 @@ export class UsageStatusBar implements vscode.Disposable {
     const meters = state.phase === "ready" ? this.meters(state, config, instanceId) : [];
     const windows = resolveMeterWindows(config.get("usage.statusBarWindows"));
     const members = [...new Map(meters.flatMap((meter) => meter.members).map((account) => [account.key, account])).values()];
-    this.target = usageRefreshTarget(members, state.providers, instanceId);
-    this.refresher.setDisplayed(meters.length > 0);
+    const panelDisplayed = this.sidebarVisible && this.panelOpen;
+    this.target = panelDisplayed ? undefined : usageRefreshTarget(members, state.providers, instanceId);
     this.refresher.setBusy(this.busy());
+    this.refresher.setDisplayed(panelDisplayed || meters.length > 0);
     this.refresher.setReady(state.phase === "ready");
     // A pooled meter keeps its provider's id as accounts come and go, so VS Code keeps its position and visibility.
     const keys = new Set(meters.map((meter) => meter.group?.key ?? meter.account.key));
@@ -55,7 +69,7 @@ export class UsageStatusBar implements vscode.Disposable {
       const alias = siblings.length > 1 ? ` ${siblings.findIndex((other) => other.account === account) + 1}` : "";
       const text = meterText(account, windows);
       item.name = `T3 VSCode · ${group ? groupTitle(group) : account.label}`;
-      item.text = `$(t3-vscode-${account.brand})${alias} ${text}`;
+      item.text = account.driver === "antigravity" ? `AGV${alias} ${text}` : `$(t3-vscode-${account.brand})${alias} ${text}`;
       item.tooltip = this.tooltip(account, group, windows, usageNotices(state, account.driver));
       item.command = { command: "t3-vscode.showUsage", title: "Usage", arguments: [key] };
       item.accessibilityInformation = { label: `${group ? groupTitle(group) : account.label} remaining usage: ${text}. Open Account & Usage.` };

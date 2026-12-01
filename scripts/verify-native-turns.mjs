@@ -52,12 +52,14 @@ export async function verifyNativeTurns({ home, evidence, workbench, panel, side
     console.log("PASS: native saved-turn diff compares adjacent checkpoints; an earlier creation diff remains unchanged after the next turn edits the working file");
     await runCommand('T3 VSCode: Open Chat in Editor Tab');
     await sendMessage("This is a Queue/Steer integration check in a disposable workspace. First use update_plan to record three steps: Start the integration check (completed), Wait for a follow-up (in_progress), Finish verification (pending). Then use your terminal tool to run sleep 20. Wait for that command to finish before responding. Include any follow-up marker in your final reply and mark all plan steps complete.");
-    await panel.wait('document.querySelector(".tasks-section") && document.querySelector("textarea[aria-label=\\"Message\\"]").title.includes("Enter to queue")', 90_000);
+    await panel.wait('document.querySelector(".tasks-section") && document.querySelector("textarea[aria-label=\\"Message\\"]").title.startsWith("Ctrl+Enter to queue")', 90_000);
     assert.equal(await panel.evaluate('document.querySelectorAll("select[aria-label=\\"Follow-up delivery\\"]").length'), 0);
     await setMessage("Include QUEUE-STEER-OK in your final response.");
     await panel.wait('!document.querySelector(".send-button").disabled');
     await panel.evaluate(`document.querySelector('textarea[aria-label="Message"]').focus()`);
     await workbench.keyboard.press('Enter');
+    await panel.wait(`document.querySelector('textarea[aria-label="Message"]').value.endsWith(${JSON.stringify('\n')})`);
+    await workbench.keyboard.press('Control+Enter');
     await panel.wait('document.querySelector(".queued-preview")?.textContent.includes("QUEUE-STEER-OK")');
     await workbench.screenshot({ path: join(evidence, "edh-queue-and-tasks.png") });
     await panel.wait('!document.querySelector("[aria-label=\\"Send queued message now\\"]").disabled');
@@ -65,12 +67,11 @@ export async function verifyNativeTurns({ home, evidence, workbench, panel, side
     await panel.wait('!document.querySelector(".queued-message")');
     await setMessage("Also include CTRL-STEER-OK in your final response.");
     await panel.wait('!document.querySelector(".send-button").disabled');
-    await panel.evaluate(`document.querySelector('textarea[aria-label="Message"]').focus()`);
-    await workbench.keyboard.press('Control+Enter');
+    await panel.evaluate(`document.querySelector('.send-button').dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }))`);
     await panel.wait('document.querySelector("textarea[aria-label=\\"Message\\"]").value === "" && !document.querySelector(".queued-message")');
     await complete("QUEUE-STEER-OK");
     await complete("CTRL-STEER-OK");
     await panel.wait('!document.querySelector(".tasks-section")');
     await workbench.screenshot({ path: join(evidence, "edh-queue-steer-finished.png") });
-    console.log("PASS: real native command/file suggestions and Usage; Enter queues, queue-list promotion and Ctrl+Enter both steer the provider; current-run task progress clears at completion");
+    console.log("PASS: native Enter inserts a newline, Ctrl+Enter queues, and queue promotion and Ctrl-click steer the provider. Current-run task progress clears at completion.");
 }

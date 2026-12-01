@@ -38,6 +38,13 @@ export async function verifyComposerEditing(page: Page, other: Page, host: HostS
   await message.pressSequentially("https://example.com/paper"); await expected("[paper](https://example.com/paper)");
   await message.fill("1. First"); await message.press("End"); await message.press("Shift+Enter"); await expected("1. First\n2. ");
   await message.press("Control+z"); await expected("1. First");
+  await message.fill("1. First\n2. Seventh");
+  await message.press("End"); await message.press("Home"); await message.press("Shift+ArrowRight"); await message.press("7");
+  await expected("1. First\n7. Seventh");
+  await message.press("End"); await message.press("Enter");
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expected("1. First\n7. Seventh\n");
+  await message.press("Control+z"); await expected("1. First\n7. Seventh");
   await message.fill("- [x] Done"); await message.press("End"); await message.press("Shift+Enter"); await expected("- [x] Done\n- [ ] ");
   await message.press("Shift+Enter"); await expected("- [x] Done\n");
   await message.fill("1. parent\n2. child"); await message.press("End"); await message.press("Tab"); await expected("1. parent\n   2. child");
@@ -53,7 +60,12 @@ export async function verifyComposerEditing(page: Page, other: Page, host: HostS
   await message.fill("```ts\n1. literal"); await message.press("End"); await message.press("Shift+Enter"); await expected("```ts\n1. literal\n");
   await message.fill("plain"); await message.press("Tab"); assert.equal(await message.evaluate(el => el === document.activeElement), false);
   await message.focus(); await message.press("End"); await message.pressSequentially(" `literal` [text](url)"); await expected("plain `literal` [text](url)");
-  await message.evaluate(el => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true })));
+  assert.deepEqual(await message.evaluate((element) => {
+    const keys = { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true };
+    const legacy = new KeyboardEvent("keydown", keys);
+    Object.defineProperty(legacy, "keyCode", { value: 229 });
+    return [element.dispatchEvent(new KeyboardEvent("keydown", { ...keys, isComposing: true })), element.dispatchEvent(legacy)];
+  }), [true, true]);
   await expected("plain `literal` [text](url)");
 
   await message.fill("1. first\n2. second\n3. third");

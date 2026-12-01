@@ -26,8 +26,8 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [Untouched chat cleanup](#untouched-chat-cleanup) | Removes untouched root/worktree chats while retaining drafts and setup attempts for retry. | v0.0.8 | v0.2.0 |
 | [Compact composer](#compact-composer) | Permanent toolbar and checkout choice beside permissions inside the message box; native undo/redo in every chat tab. | v0.0.1 | v0.3.14 |
 | [Context window meter](#context-window-meter) | Ring + percent in the composer toolbar showing live provider usage against the model's context window. | v0.2.2 | v0.2.2 |
-| [Slash commands and file suggestions](#slash-commands-and-file-suggestions) | Offers provider commands, skills and files with explicit source checkout paths. | v0.0.6 | v0.3.14 |
-| [Queue and steer](#queue-and-steer) | Enter queues follow-ups; Ctrl/Cmd+Enter steers supported active runs. | v0.0.6 | v0.0.8 |
+| [Slash commands and file suggestions](#slash-commands-and-file-suggestions) | Offers provider commands, skills and files with explicit source checkout paths. | v0.0.6 | v0.3.15 (fork) |
+| [Queue and steer](#queue-and-steer) | Ctrl+Enter sends or queues. A modified click on Send steers supported active runs. | v0.0.6 | v0.3.15 (fork) |
 | [Queue controls and task progress](#queue-controls-and-task-progress) | Edits, reorders and sends queued follow-ups; shows current tasks. | v0.0.6 | v0.3.7 |
 | [Attachment presentation](#attachment-presentation) | Draft and sent previews with local recovery after closure. | v0.0.1 | v0.1.23 |
 | [Clipboard paste and file picker](#clipboard-paste-and-file-picker) | Image paste uses selected words as its description; local uploads survive tab closure. | v0.0.8 | v0.3.2 |
@@ -940,6 +940,10 @@ Typed composer text uses the editor foreground for stronger contrast, while plac
 
 ### Slash commands and file suggestions
 
+#### v0.3.15 (fork)
+
+- Accept suggestions with Tab or a click. Enter inserts a new line in the composer.
+
 #### v0.3.14 — upstream slash detection
 
 - Slash detection is T3 Code 0.1.10's (`16ff4b45ee`, `f41e8b3c10`): `/model` is an ordinary command
@@ -991,6 +995,10 @@ Typed composer text uses the editor foreground for stronger contrast, while plac
 The archived [read-only file-reference investigation](archive/file-reference-investigation.md) explains directory-search limits as they stood in v0.1.16 and a proposed Tab/Enter split; those proposals are not implemented, and the cited line numbers may have drifted since.
 
 ### Queue and steer
+
+#### v0.3.15 (fork)
+
+- Insert a new line on Enter. Ctrl+Enter uses the normal Send action and queues during an active turn.
 
 #### v0.0.6
 

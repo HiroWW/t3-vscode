@@ -173,9 +173,9 @@ export function textReplacement(before: string, after: string): { readonly start
   if (tail > 0 && lowSurrogate(before.charCodeAt(before.length - tail))) tail--;
   return { start, end: before.length - tail, text: after.slice(start, after.length - tail) };
 }
-/** Paste, undo and ordinary typing retain their source; only structural edits trigger numbering. */
+/** Native newlines, paste, undo and ordinary typing keep their text. List actions handle their own numbering. */
 export function changesListStructure(before: string, after: string, inputType: string): boolean {
-  if (/paste|drop|history|composition/i.test(inputType)) return false;
+  if (/paste|drop|history|composition|linebreak|paragraph/i.test(inputType)) return false;
   const edit = textReplacement(before, after);
   return before.slice(edit.start, edit.end).includes("\n") || edit.text.includes("\n");
 }

@@ -175,11 +175,11 @@ Model, effort and permission controls sit inside the composer, with shortcut hin
 
 ### Queue and steer
 
-While an agent is responding, **Enter** or the send button queues a follow-up after its turn. **Ctrl+Enter** (Cmd+Enter on macOS) steers the running turn when supported; otherwise the message queues. When the agent is idle, Enter sends normally. **Shift+Enter** inserts a new line. Queued messages and the current turn's task plan appear above the input. You can edit or cancel queued messages, reorder them by dragging or using the handle's arrow keys, and promote one to Steer. The inline queued-message editor uses the same prompt font size and line spacing as the main message box; previews stay compact and your current draft stays in place. **Send now** on a queued message starts it when the workflow permits, or sends it into the active turn when steering is supported. Stopping generation pauses the queue; **Resume queue** continues it.
+**Enter** inserts a new line. **Ctrl+Enter** or the send button sends the message. While an agent is responding, either action queues the message after its turn. Ctrl-click (Cmd-click on macOS) the send button to steer a running turn when the provider supports it. Queued messages and the current turn's task plan appear above the input. You can edit or cancel queued messages, reorder them by dragging or using the handle's arrow keys, and promote one to Steer. The inline queued-message editor uses the same prompt font size and line spacing as the main message box; previews stay compact and your current draft stays in place. **Send now** on a queued message starts it when the workflow permits, or sends it into the active turn when steering is supported. Stopping generation pauses the queue. **Resume queue** continues it.
 
 ### Slash commands and file suggestions
 
-Type `/` for the current provider's commands and skills, or `@` to find files in the conversation's workspace. Arrow keys navigate suggestions; Enter or Tab inserts one. `/model` opens model search, and `/usage-limits` expands **Account & Usage** in the session manager for that provider. On a machine running T3 Code 0.1.11 or later, `/side` or `/btw` followed by a question starts a side chat (see **Side chats**); on older servers they say the server needs updating.
+Type `/` for the current provider's commands and skills, or `@` to find files in the conversation's workspace. Use the arrow keys to navigate suggestions and Tab to insert one. `/model` opens model search, and `/usage-limits` expands **Account & Usage** in the session manager for that provider. On a machine running T3 Code 0.1.11 or later, `/side` or `/btw` followed by a question starts a side chat (see **Side chats**).
 
 ### Side chats
 

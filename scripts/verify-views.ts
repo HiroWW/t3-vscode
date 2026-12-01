@@ -780,8 +780,12 @@ try {
   assert.equal(await input.inputValue(), "/compact ");
   await input.fill("Please inspect @example");
   await second.getByRole("option").filter({ hasText: "example.ts" }).waitFor();
+  await input.press("Enter");
+  assert.equal(await input.inputValue(), "Please inspect @example\n");
+  await input.fill("Please inspect @example");
+  await second.getByRole("option").filter({ hasText: "example.ts" }).waitFor();
   // A chosen path is the same plain token an editor selection inserts, with a chip and a working click.
-  await input.press("Enter"); assert.equal(await input.inputValue(), "Please inspect @src/example.ts ");
+  await input.press("Tab"); assert.equal(await input.inputValue(), "Please inspect @src/example.ts ");
   await second.getByRole("button", { name: "@src/example.ts", exact: true }).waitFor();
   assert.equal(client.pathSearches.at(-1)?.cwd, "/tmp/t3-vscode");
   await second.getByRole("button", { name: "Send message", exact: true }).click();
@@ -895,11 +899,13 @@ try {
     return previews[0]?.textContent === "Queued follow-up 2" && previews[1]?.textContent === "Edited queued follow-up";
   });
   assert.equal(await second.getByRole("combobox", { name: "Follow-up delivery" }).count(), 0);
-  const submitFollowUp = async (page: Page, text: string, shortcut: string, mode: "auto" | "queue" | "steer") => {
+  const submitFollowUp = async (page: Page, text: string, mode: "auto" | "queue" | "steer", modifier: "Control" | "Meta" = "Control") => {
     const message = page.getByRole("textbox", { name: "Message", exact: true });
     const dispatches = () => client.commands.filter((item) => item.type === "message.dispatch").length;
     const before = dispatches();
-    await message.fill(text); await message.press(shortcut);
+    await message.fill(text);
+    if (mode === "steer") await page.getByRole("button", { name: "Send message", exact: true }).click({ modifiers: [modifier] });
+    else await message.press("Control+Enter");
     await page.waitForFunction(() => (document.querySelector('textarea[aria-label="Message"]') as HTMLTextAreaElement)?.value === "");
     // The composer clears in the webview before the command reaches the host, so waiting only on
     // the empty field read the *previous* submission's dispatch under load and asserted its mode.
@@ -914,15 +920,17 @@ try {
       assert.equal(command.deliveryIntent, mode === "queue" ? undefined : mode);
     }
   };
-  await submitFollowUp(second, "Queued from the editor", "Enter", "queue");
-  await submitFollowUp(second, "Steering from the editor", "Control+Enter", "steer");
-  await submitFollowUp(second, "Steering with the macOS modifier", "Meta+Enter", "steer");
+  await input.fill("Follow-up draft"); await input.press("Enter");
+  assert.equal(await input.inputValue(), "Follow-up draft\n");
+  await submitFollowUp(second, "Queued from the editor", "queue");
+  await submitFollowUp(second, "Steering from the editor", "steer");
+  await submitFollowUp(second, "Steering with the macOS modifier", "steer", "Meta");
   await input.fill("Independent draft after queue actions");
   await second.screenshot({ path: `${evidence}/queue-and-running-tasks.png` });
   await host.selectThread("second", "tab-three");
   await third.getByRole("button", { name: "Collapse queued messages" }).waitFor();
-  await submitFollowUp(third, "Queued from a narrow editor", "Enter", "queue");
-  await submitFollowUp(third, "Steering from a narrow editor", "Control+Enter", "steer");
+  await submitFollowUp(third, "Queued from a narrow editor", "queue");
+  await submitFollowUp(third, "Steering from a narrow editor", "steer");
   await third.getByRole("textbox", { name: "Message", exact: true }).fill("Narrow editor queue draft");
   await third.screenshot({ path: `${evidence}/narrow-editor-queue-and-tasks.png` });
   assert.equal(await third.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
@@ -936,24 +944,20 @@ try {
   // Since v0.2.4 the control is offered only for an idle or steerable turn, so an unsteerable
   // active turn removes it rather than showing it disabled.
   await second.waitForFunction(() => !document.querySelector('[aria-label="Send queued message now"]'));
-  // Both waits above and the running placeholder were already true before this push (the turn was
-  // running and the queue empty), so they proved nothing: Ctrl+Enter could land while the composer
-  // still offered steering and correctly steered. The shortcut hint is the signal that changes: a
-  // running, unsteerable turn offers "Enter to queue" with no steer shortcut. The queued fixture
-  // messages reappearing confirms the push itself arrived.
-  await second.waitForFunction(() => document.querySelectorAll('.queued-message').length === 2
-    && document.querySelector('textarea[aria-label="Message"]')?.getAttribute("title")?.startsWith("Enter to queue · Shift+Enter") === true);
-  await submitFollowUp(second, "Unsupported steering safely queues", "Control+Enter", "queue");
-  assert.equal((await input.getAttribute("title"))?.includes("to steer"), false);
+  // The fixture messages reappearing confirms the unsteerable turn's update arrived.
+  await second.waitForFunction(() => document.querySelectorAll('.queued-message').length === 2);
+  assert.equal(await input.getAttribute("title"), "Ctrl+Enter to queue · Enter for a new line");
+  await submitFollowUp(second, "Unsteerable turn also queues", "queue");
   publishTurn(client, "second");
-  await second.waitForFunction(() => document.querySelector('textarea[aria-label="Message"]')?.getAttribute("title")?.startsWith("Enter to send"));
-  await submitFollowUp(second, "Idle Enter sends immediately", "Enter", "auto");
+  await second.waitForFunction(() => document.querySelector('textarea[aria-label="Message"]')?.getAttribute("title")?.startsWith("Ctrl+Enter to send"));
+  await input.fill("Idle draft"); await input.press("Enter");
+  assert.equal(await input.inputValue(), "Idle draft\n");
+  await submitFollowUp(second, "Idle Ctrl+Enter sends immediately", "auto");
   const lastSent = client.commands.findLast(command => command.type === "message.dispatch")!;
   const finished = turnFixture("second", 1);
   client.threadHandlers.get("second")!({ kind: "snapshot", snapshotSequence: 100, projection: { ...finished, runs: [{ ...finished.runs[0]!, userMessageId: MessageId.make(lastSent.messageId) }] } });
-  await second.waitForFunction(() => document.querySelector('textarea')?.title.startsWith("Enter to send"));
-  await submitFollowUp(second, "Idle Ctrl+Enter sends immediately", "Control+Enter", "auto");
-  console.log("PASS: Enter queues and Ctrl/Cmd+Enter steers in wide/narrow editor chat, unsupported steering queues, idle shortcuts send normally; queued-message editing, reordering and promotion/cancellation preserve independent drafts.");
+  await second.waitForFunction(() => document.querySelector('textarea')?.title.startsWith("Ctrl+Enter to send"));
+  console.log("PASS: Enter inserts a newline, Ctrl+Enter sends or queues in wide and narrow editors, and a modified click steers supported turns. Queue editing, reordering, promotion and cancellation preserve independent drafts.");
   }
   if (!process.argv.includes("--tasks-only")) {
     await checkSessionFind(pages[1]!, pages[2]!, selectInView);

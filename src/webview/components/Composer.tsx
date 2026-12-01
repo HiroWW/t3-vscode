@@ -40,7 +40,6 @@ import { activeWorktreePreparations, WorktreePreparation } from "./WorktreePrepa
 // Every mode `RuntimeMode` defines; a provider that reports no modes falls back to all of them,
 // so each one needs a label.
 const runtimeLabels: Record<RuntimeMode, string> = { "approval-required": "Ask permission", "auto-accept-edits": "Auto-accept edits", auto: "Auto", "full-access": "Full access" };
-const steerShortcut = navigator.userAgent.includes("Mac") ? "Cmd+Enter" : "Ctrl+Enter";
 const openModifier = navigator.userAgent.includes("Mac") ? "Cmd" : "Ctrl";
 /** Native editing commands keep a programmatic change in the focused input's own undo stack; `setRangeText` is the last resort and does not. */
 function insertNatively(input: HTMLTextAreaElement, start: number, end: number, value: string): void {
@@ -359,7 +358,9 @@ export function Composer({ state, onEditCitation, onUsage, onSelectionChange: no
     return () => clearTimeout(timer);
   }, [stop.phase, currentStopKey]);
   const stopping = isStopDisabled(stop);
-  const shortcutHint = `${running ? `Enter to queue${state.queue?.canSteer ? ` · ${steerShortcut} to steer` : ""}` : "Enter to send"} · Shift+Enter for a new line`;
+  const sendHint = running ? "Ctrl+Enter to queue" : "Ctrl+Enter to send";
+  const newlineHint = "Enter for a new line";
+  const shortcutHint = `${sendHint} · ${newlineHint}`;
   // Never over a draft the user is writing, never while sending, and not once dismissed.
   const suggested = state.promptSuggestion;
   const promptSuggestion = suggested && !text.trim() && !attachments.length && !disabled && !setupBlocked
@@ -574,10 +575,10 @@ export function Composer({ state, onEditCitation, onUsage, onSelectionChange: no
         if (event.key === "Enter" && event.altKey) {
           if (activateInlineReference(event.currentTarget.selectionStart)) { event.preventDefault(); return; }
         }
-        if (suggestionsOpen && !event.nativeEvent.isComposing) {
+        if (suggestionsOpen) {
           if (event.key === "Escape") { event.preventDefault(); setDismissedTrigger(triggerKey); return; }
           if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setSuggestionIndex(items.length ? (highlighted + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length : 0); return; }
-          if ((event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey) || (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey)) { event.preventDefault(); if (items[highlighted]) chooseSuggestion(items[highlighted]); return; }
+          if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); if (items[highlighted]) chooseSuggestion(items[highlighted]); return; }
         }
         if (!event.altKey && !event.ctrlKey && !event.metaKey) {
           const selection = { start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd };
@@ -591,7 +592,7 @@ export function Composer({ state, onEditCitation, onUsage, onSelectionChange: no
         if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && ["b", "i"].includes(event.key.toLowerCase())) {
           event.preventDefault(); applyFormat(event.key.toLowerCase() === "b" ? "bold" : "italic"); return;
         }
-        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(event.ctrlKey || event.metaKey); }
+        if (event.key === "Enter" && event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey) { event.preventDefault(); void send(); }
       }} />
       {!selection && !draftMachineAway(state) ? <div className="composer-hint">No models available. Configure a provider in T3 Code.</div> : null}
       {/* The project is fixed by the window's folder or the chosen machine; the chip appears only with several folders, or none. */}
@@ -606,7 +607,7 @@ export function Composer({ state, onEditCitation, onUsage, onSelectionChange: no
         </div>
         <div className="composer-send-controls">
           {sendBlock ? <span className="composer-shortcuts" role="status"><span>{sendBlock === "Send when it reconnects" ? "Your draft is kept" : sendBlock}</span><span>{sendBlock === "Send when it reconnects" ? sendBlock : "Your draft is kept"}</span></span>
-            : <span className="composer-shortcuts" aria-hidden="true"><span>{running ? "Enter to queue" : "Enter to send"}</span><span>{running && state.queue?.canSteer ? `${steerShortcut} to steer` : "Shift+Enter for a new line"}</span></span>}
+            : <span className="composer-shortcuts" aria-hidden="true"><span>{sendHint}</span><span>{newlineHint}</span></span>}
           {thread?.forceStopRunId ? <button className="stop-button" title="Agent not responding to Stop" onClick={() => { void run("forceStop", { threadId: thread.id, runId: thread.forceStopRunId }); }}>Force stop</button> : null}
           {canStop && thread ? <button className={stopping ? "stop-button stopping" : "stop-button"} aria-label={stopLabel(stop)} title={stopping ? "Stopping…" : "Stop generation"} disabled={stopping} onClick={() => {
             if (stopping) return;

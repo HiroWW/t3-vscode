@@ -1,8 +1,12 @@
 # T3 VSCode
 
+This is an unofficial fork of [T3 VSCode](https://github.com/busFred/t3-vscode). Enter inserts a new line and Ctrl+Enter sends. Chat follows the editor width, and file links open in VS Code's associated viewers.
+
+The personal branch starts from upstream `c1c8145` (version 0.3.15). To update it, fetch the upstream repository, start a branch from the desired revision, and cherry-pick the fork changes you still need. Follow the [development and packaging instructions](docs/development.md#build-a-vsix) to make a local installer.
+
 A VS Code client for a separately running [T3 Code](https://github.com/pingdotgg/t3code) server: workspace sessions and agent chat in editor tabs, beside your code instead of in a browser. Colors follow your VS Code theme.
 
-Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=hungtienhuang.t3-vscode); each version is also a [GitHub release](https://github.com/busFred/t3-vscode/releases) with its VSIX.
+Upstream builds are available from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=hungtienhuang.t3-vscode) and the [upstream GitHub releases](https://github.com/busFred/t3-vscode/releases).
 
 ## In the editor
 

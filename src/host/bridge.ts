@@ -549,17 +549,18 @@ export class BridgeHandler {
     const link = resolveChatFileLink(href, this.hostState.workspaceForThread(threadId), this.hostState.isRemoteThread(threadId) ? null : undefined);
     const target = { ...link, path: this.hostState.localPathForThread(threadId, link.path) };
     const uri = vscode.Uri.file(target.path);
-    // The @ menu offers directories beside files, and a directory has no document to show. A link
-    // that names a position is already known to be a file, so it never pays for the extra stat.
-    const stat = target.line ? undefined : await Promise.resolve(vscode.workspace.fs.stat(uri)).catch(() => undefined);
-    if (stat && stat.type & vscode.FileType.Directory) { await vscode.commands.executeCommand("revealInExplorer", uri); return; }
+    if (!target.line) {
+      const stat = await Promise.resolve(vscode.workspace.fs.stat(uri)).catch(() => undefined);
+      if (stat && stat.type & vscode.FileType.Directory) { await vscode.commands.executeCommand("revealInExplorer", uri); return; }
+      // Let VS Code choose the registered editor, including image and PDF previews.
+      await vscode.commands.executeCommand("vscode.open", uri, { preview: true });
+      return;
+    }
     const document = await vscode.workspace.openTextDocument(uri);
     const editor = await vscode.window.showTextDocument(document, { preview: true });
-    if (target.line) {
-      const position = new vscode.Position(target.line - 1, (target.column ?? 1) - 1);
-      const end = target.endLine ? new vscode.Position(target.endLine - 1, target.endColumn === undefined ? document.lineAt(Math.min(document.lineCount - 1, target.endLine - 1)).text.length : target.endColumn - 1) : position;
-      editor.selection = new vscode.Selection(position, end); editor.revealRange(new vscode.Range(position, end));
-    }
+    const position = new vscode.Position(target.line - 1, (target.column ?? 1) - 1);
+    const end = target.endLine ? new vscode.Position(target.endLine - 1, target.endColumn === undefined ? document.lineAt(Math.min(document.lineCount - 1, target.endLine - 1)).text.length : target.endColumn - 1) : position;
+    editor.selection = new vscode.Selection(position, end); editor.revealRange(new vscode.Range(position, end));
   }
   pushState(): void { this.registry.pushStates((viewId) => this.hostState.snapshot(viewId)); }
 }

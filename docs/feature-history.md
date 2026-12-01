@@ -45,7 +45,7 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [Account usage](#account-usage) | Collapsed sidebar limits per provider, pooling or splitting hub accounts, refresh time and Status meters action. | v0.0.6 | v0.3.9 |
 | [Status bar meters](#status-bar-meters) | Shows pooled provider or per-account usage with configurable providers, accounts, windows and automatic refresh. | v0.0.7 | v0.3.7 |
 | [Shared refresh settings](#shared-refresh-settings) | Minute-based default and usage/worktree overrides, including fractional intervals. | v0.2.0 | v0.2.0 |
-| [Native file links](#native-file-links) | Opens chat-linked files and ranges in VS Code's editor. | v0.0.1 | v0.3.15 |
+| [Native file links](#native-file-links) | Opens chat-linked files in VS Code's selected editors and jumps to linked text ranges. | v0.0.1 | v0.3.15 (fork) |
 | [Editor references](#editor-references) | Inserts file ranges with checkout-aware labels and preserved source URIs. | v0.0.4 | v0.2.0 |
 | [Assistant citations](#assistant-citations) | Inserts user and assistant message quotes at the prompt cursor with comments and source links. | v0.0.4 | v0.3.15 |
 | [Response forks](#response-forks) | One supported fork at the end of each settled assistant run. | v0.0.5 | v0.1.22 |
@@ -1833,6 +1833,10 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 ## VS Code integration
 
 ### Native file links
+
+#### v0.3.15 (fork)
+
+- Open file links without a line or range in VS Code's selected editor, including image previews and configured PDF viewers.
 
 #### v0.3.15 — T3 Code 0.1.11 fixes
 

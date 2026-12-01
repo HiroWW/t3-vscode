@@ -347,6 +347,15 @@ try {
   await second.waitForFunction((height) => document.querySelector("textarea")!.offsetHeight > height, wideHeight);
   fullWidthChat = true; host.refreshAppearance();
   await second.waitForFunction((height) => document.querySelector("textarea")!.offsetHeight === height, wideHeight);
+  const hiddenHeight = await widthDraft.evaluate(async (input) => {
+    const area = input.closest<HTMLElement>(".composer-area")!;
+    area.style.display = "none";
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const measured = (input as HTMLTextAreaElement).style.height;
+    area.style.display = "";
+    return measured;
+  });
+  assert.equal(hiddenHeight, `${wideHeight}px`);
   await widthDraft.fill(drafts[1]!);
   const sidebar = manager;
   const searchGeometry = () => sidebar.locator('.sidebar-search-row:visible').evaluate(row => {

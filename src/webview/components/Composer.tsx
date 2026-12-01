@@ -316,6 +316,8 @@ export function Composer({ state, onEditCitation, onUsage, onSelectionChange: no
       return;
     }
     const measureHeight = () => {
+      // A hidden editor tab has no layout. Keep its last measured height until it is shown again.
+      if (!input.offsetWidth) return;
       input.style.height = "auto";
       input.style.height = `${Math.min(input.scrollHeight, AUTO_COMPOSER_CEILING)}px`;
     };

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.15 — personal fork
+
+- Enter inserts a new line. Ctrl+Enter sends or queues a follow-up, and Tab accepts composer suggestions.
+- Chat uses the available editor width by default. Full Width Chat in VS Code settings also offers the centered layout.
+- File links open in the editor associated with the file type. Text links can jump to a line or range.
+- Verification passed in TypeScript, the unit tests and the browser fixtures. The native Undo and Redo suite passed in both tab types using VS Code 1.148.0 and T3 Code 0.1.11. Independent regression review approved the tested source.
+
 ## 0.3.15 — Release
 
 - Synced the bundled T3 Code packages with the latest upstream release (v0.1.11). The server floor is unchanged (0.1.5).

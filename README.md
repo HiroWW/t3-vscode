@@ -1,8 +1,42 @@
 # T3 VSCode
 
-This is an unofficial fork of [T3 VSCode](https://github.com/busFred/t3-vscode). Enter inserts a new line and Ctrl+Enter sends. Chat follows the editor width, and file links open in VS Code's associated viewers.
+This is an unofficial fork of [T3 VSCode](https://github.com/busFred/t3-vscode). The fork's latest changes are on `main`.
 
-The personal branch starts from upstream `c1c8145` (version 0.3.15). To update it, fetch the upstream repository, start a branch from the desired revision, and cherry-pick the fork changes you still need. Follow the [development and packaging instructions](docs/development.md#build-a-vsix) to make a local installer.
+## What's different in this fork
+
+- **Composer** — Enter inserts a new line, Ctrl+Enter sends or queues a message, and Tab accepts suggestions. The resized composer height stays with its editor tab when you switch tabs.
+- **Chat width** — Chat expands to fill the editor by default. Turn off **Full Width Chat** in VS Code settings to return to a centered column.
+- **File links** — Common image formats open in a dedicated preview over Remote SSH too. PDF links without a line number use VS Code's configured viewer. Text links can jump to a line or range.
+- **Account & Usage** — The sidebar shows Claude, Antigravity (AGV), and Codex together by default and refreshes while the panel is visible. The status bar pins those three providers by default in pooled mode. When the connected T3 server supplies Antigravity usage history but no quota figures, the panel shows the recorded token total for the last seven UTC calendar days.
+
+Follow the [development and packaging instructions](docs/development.md#build-a-vsix) to build the fork's VSIX from `main`.
+
+## Bringing in upstream changes
+
+In a clone of this fork, `origin` points to the fork. Add the original repository as `upstream` once.
+
+```sh
+git remote add upstream https://github.com/busFred/t3-vscode.git
+```
+
+Start each update from the fork's current `main` and merge the original repository on a temporary branch. This keeps both histories so Git can find the right merge base for the next update.
+
+```sh
+git switch main
+git pull --ff-only origin main
+git fetch upstream
+git switch -c sync-upstream
+git merge upstream/main
+```
+
+Resolve any conflicts, then [run the project's checks](docs/development.md). Once the update is verified, advance the fork's `main`.
+
+```sh
+git switch main
+git merge --ff-only sync-upstream
+git push origin main
+git branch -d sync-upstream
+```
 
 A VS Code client for a separately running [T3 Code](https://github.com/pingdotgg/t3code) server: workspace sessions and agent chat in editor tabs, beside your code instead of in a browser. Colors follow your VS Code theme.
 

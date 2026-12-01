@@ -7,6 +7,12 @@
 - File links open in the editor associated with the file type. Text links can jump to a line or range.
 - Verification passed in TypeScript, the unit tests and the browser fixtures. The native Undo and Redo suite passed in both tab types using VS Code 1.148.0 and T3 Code 0.1.11. Independent regression review approved the tested source.
 
+### Account & Usage and image links
+
+- Account & Usage shows Claude, Antigravity and Codex together by default and refreshes while visible. When the extension's server does not report Antigravity quota figures, the panel can show the recorded token total for the last seven UTC calendar days.
+- Chat links to common image formats open in a dedicated preview, including Remote SSH files. SVG line links keep their source navigation.
+- Validation passed on the final source with TypeScript, 892 unit tests, 16 browser view checks and 6 UI checks. Real VS Code 1.148.0 with isolated T3 Code 0.1.11 rendered a chat-linked PNG, opened a positioned SVG as source, and passed the native Undo and Redo gate in both tab types. Independent regression review approved the final changes.
+
 ## 0.3.15 — Release
 
 - Synced the bundled T3 Code packages with the latest upstream release (v0.1.11). The server floor is unchanged (0.1.5).

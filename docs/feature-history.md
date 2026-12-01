@@ -42,10 +42,10 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [Models and provider instances](#models-and-provider-instances) | Server catalogs with per-instance visibility and drag ordering saved in VS Code. | v0.0.1 | v0.1.16 |
 | [Model search and favorites](#model-search-and-favorites) | Searches visible models and saves favorites independently in VS Code. | v0.0.4 | v0.3.15 |
 | [Effort and permission controls](#effort-and-permission-controls) | Reasoning, Speed and Ultracode in the model picker; all four runtime modes in the composer. | v0.0.1 | v0.3.7 |
-| [Account usage](#account-usage) | Sidebar limits across providers, pooling or splitting hub accounts and automatic refresh. | v0.0.6 | v0.3.15 (fork) |
+| [Account usage](#account-usage) | All providers in one sidebar view, automatic refresh and recorded Antigravity usage when quotas are unavailable. | v0.0.6 | v0.3.15 (fork) |
 | [Status bar meters](#status-bar-meters) | Shows pooled provider or per-account usage with configurable providers, accounts, windows and automatic refresh. | v0.0.7 | v0.3.15 (fork) |
 | [Shared refresh settings](#shared-refresh-settings) | Minute-based default and usage/worktree overrides, including fractional intervals. | v0.2.0 | v0.2.0 |
-| [Native file links](#native-file-links) | Opens chat-linked files in VS Code's selected editors and jumps to linked text ranges. | v0.0.1 | v0.3.15 (fork) |
+| [Native file links](#native-file-links) | Previews chat-linked images, opens other files in VS Code and jumps to linked text ranges. | v0.0.1 | v0.3.15 (fork) |
 | [Editor references](#editor-references) | Inserts file ranges with checkout-aware labels and preserved source URIs. | v0.0.4 | v0.2.0 |
 | [Assistant citations](#assistant-citations) | Inserts user and assistant message quotes at the prompt cursor with comments and source links. | v0.0.4 | v0.3.15 |
 | [Response forks](#response-forks) | One supported fork at the end of each settled assistant run. | v0.0.5 | v0.1.22 |
@@ -1684,7 +1684,7 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 
 #### v0.3.15 (fork)
 
-- Show all providers together by default with a dropdown for individual limits. Refresh every provider automatically while the panel is visible. Antigravity can show recorded tokens when the server supplies no quota data.
+- Show all providers together by default with a dropdown for individual limits. Refresh every provider on the extension's server automatically while the panel is visible. When quota figures are unavailable, show Antigravity's recorded tokens for the last seven UTC calendar days in views backed by that server.
 
 #### Unreleased — model filter removed; header dropdowns match
 
@@ -1844,7 +1844,7 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 
 #### v0.3.15 (fork)
 
-- Open common image links in a dedicated image view, including Remote SSH paths. Unpositioned PDF links use VS Code's configured viewer.
+- Open PNG and other common image links in a dedicated image view, including Remote SSH paths. SVG links with a line reference open at that line in the source. Unpositioned PDF links and other image formats use VS Code's configured editor.
 
 #### v0.3.15 — T3 Code 0.1.11 fixes
 

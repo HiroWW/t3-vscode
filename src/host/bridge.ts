@@ -521,9 +521,12 @@ export class BridgeHandler {
             // A workspace image resolves exactly as a chat file link does, so it cannot name a path a link could not.
             const link = resolveChatFileLink(params.path, this.hostState.workspaceForThread(threadId), this.hostState.isRemoteThread(threadId) ? null : undefined);
             const uri = vscode.Uri.file(this.hostState.localPathForThread(threadId, link.path));
-            if (!isPreviewImagePath(uri.path)) throw new Error("Unsupported image file.");
-            await vscode.workspace.fs.stat(uri);
-            this.previewImage(vscode, uri);
+            if (isPreviewImagePath(uri.path)) {
+              await vscode.workspace.fs.stat(uri);
+              this.previewImage(vscode, uri);
+            } else {
+              await vscode.commands.executeCommand("vscode.open", uri);
+            }
             break;
           }
           // An image with no file behind it (tool output, an attachment) opens from a private temp copy.

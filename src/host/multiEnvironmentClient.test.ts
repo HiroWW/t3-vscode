@@ -72,6 +72,7 @@ class FakeClient {
   async deleteAttachment(id: string) { this.log("deleteAttachment", id); }
   async searchThreadStream(...args: unknown[]) { this.log("searchThreadStream", ...args); return async () => { this.log("stopThreadSearch"); }; }
   async searchThreads(query: string) { this.log("searchThreads", query); if (this.searchError) throw this.searchError; return this.searchResult; }
+  async recordedAntigravityTokens() { this.log("recordedAntigravityTokens"); return 42; }
   emit(item: OrchestrationV2ShellStreamItem) { this.shellHandler!(item); }
   close() { this.connected = false; this.onClose?.(); }
   callsNamed(name: string) { return this.calls.filter(([n]) => n === name); }
@@ -117,6 +118,14 @@ test("With no remotes the snapshot and stream items are the primary's, unchanged
   assert.equal(received[2], synchronized);
   assert.equal(r.multi.threadEnvironment("local-thread"), undefined);
   assert.equal(r.multi.configForThread("local-thread"), r.primary.config);
+});
+
+test("Antigravity usage history comes from the same primary server as provider settings", async () => {
+  const r = await rig();
+  const remote = await pair(r, "a", shell([], []));
+  assert.equal(await r.multi.recordedAntigravityTokens(), 42);
+  assert.equal(r.primary.callsNamed("recordedAntigravityTokens").length, 1);
+  assert.equal(remote.callsNamed("recordedAntigravityTokens").length, 0);
 });
 
 test("Merged shell lists primary first, appends remote records, and keeps local on id collisions", async () => {

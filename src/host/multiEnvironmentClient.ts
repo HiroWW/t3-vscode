@@ -554,6 +554,7 @@ export class MultiEnvironmentClient {
   runScheduledTask(id: string) { return this.primary.runScheduledTask(id); }
   searchPaths(cwd: string, query: string) { return this.primary.searchPaths(cwd, query); }
   refreshProviders(instanceId?: string, cwd?: string) { return this.primary.refreshProviders(instanceId, cwd); }
+  recordedAntigravityTokens() { return this.primary.recordedAntigravityTokens(); }
   // Saved-turn files and baselines read the local Git repository; HostState never calls these for remote threads.
   captureTurnBaseline(...args: Parameters<T3Client["captureTurnBaseline"]>) { return this.primary.captureTurnBaseline(...args); }
   findTurnBaseline(...args: Parameters<T3Client["findTurnBaseline"]>) { return this.primary.findTurnBaseline(...args); }

@@ -355,7 +355,7 @@ try {
     const svgSource = 'a[href="visual-image.svg#L1"]';
     await chat.wait(`document.querySelector(${JSON.stringify(svgSource)})`);
     await chat.evaluate(`document.querySelector(${JSON.stringify(svgSource)}).click()`);
-    await workbench.waitForFunction(() => [...document.querySelectorAll('.editor-instance .view-lines')].some((element) => element.getBoundingClientRect().height && element.textContent.includes('Inline diagram')));
+    await workbench.waitForFunction(() => [...document.querySelectorAll('.editor-instance .view-lines')].some((element) => element.getBoundingClientRect().height && /Inline\s+diagram/.test(element.textContent)));
     console.log('PASS: a chat PNG link renders an image, and a positioned SVG link opens the source editor.');
   } else if (undoOnly) {
     const { verifyNativeUndo } = await import('./verify-native-undo.mjs');

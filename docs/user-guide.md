@@ -46,6 +46,7 @@ Settings live in **Preferences → Settings → Extensions → T3 VSCode**, grou
 | Font Size: Prompt | `t3-vscode.fontSizePrompt` | `14` | Message and queued-message editors, 12–20 px. |
 | Font Size: Code | `t3-vscode.fontSizeCode` | `13` | Code blocks, diffs and tool output, 10–18 px. |
 | Message Navigation | `t3-vscode.messageNavigation` | `left` | Rail placement: `left`, `right` or `off`. |
+| Full Width Chat | `t3-vscode.fullWidthChat` | `true` | Uses the available tab width for messages and the composer. |
 | Usage: Follow Active Conversation | `t3-vscode.usage.followActiveConversation` | `true` | Status meters track the focused chat's provider. |
 | Usage: Pinned Accounts | `t3-vscode.usage.pinnedAccounts` | `[]` | Accounts always shown in the status bar (per-account meters); when pooled, each pins its provider. |
 | Usage: Panel Accounts | `t3-vscode.usage.panelAccounts` | `pooled` | Account & Usage shows a provider's accounts averaged (`pooled`) or as one bar each (`perAccount`). |
@@ -208,6 +209,7 @@ Conversation spacing stays compact without changing text size or line height. As
 Chat and command text use the theme's editor foreground for stronger contrast, while secondary labels retain the theme's secondary color. Thought process entries start collapsed; consecutive commands and tool activity appear inside a closed summary that you can expand for details.
 
 Chat stays in one virtualized column at every editor size; the two-column experiment has been removed for performance.
+With **Full Width Chat** enabled, the column and the composer grow with the editor tab. Turn it off to use the centered reading width.
 
 Use the message rail to preview and jump through past prompts and responses with the pointer, mouse wheel or keyboard. **Latest** returns to the live end. **T3 VSCode: Message Navigation** in native Settings offers **Left**, **Right** and **Off**, with Left as the default. Jumps are instant and preserve the composer draft; returning to the bottom resumes following streamed replies.
 

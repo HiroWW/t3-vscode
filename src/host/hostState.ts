@@ -126,6 +126,7 @@ export interface HostStateOptions {
   readonly dateFormat?: () => DateFormat;
   readonly appearance?: () => AppearanceSettings;
   readonly messageNavigation?: () => MessageNavigationPlacement;
+  readonly fullWidthChat?: () => boolean;
   readonly taskDefaultSpeed?: () => unknown;
   readonly usagePanelAccounts?: () => unknown;
   readonly saveUsagePanelAccounts?: (value: AccountsDisplay) => PromiseLike<void>;
@@ -3272,6 +3273,7 @@ export class HostState {
       searchPreferences: this.searchPreferences,
       ...(this.sessionSearches.get(viewId) ? { sessionSearch: this.sessionSearches.get(viewId)!.state } : {}),
       workspaceRoots: this.workspaceRoots(), messageNavigation: resolveMessageNavigation(this.options.messageNavigation?.()), taskDefaultSpeed: resolveTaskDefaultSpeed(this.options.taskDefaultSpeed?.()), usagePanelAccounts: resolveAccountsDisplay(this.options.usagePanelAccounts?.() ?? this.usagePanelAccounts),
+      fullWidthChat: this.options.fullWidthChat?.() ?? true,
       dateFormat: resolveDateFormat(this.options.dateFormat?.()), timeFormat: resolveTimeFormat(this.options.timeFormat?.()), appearance: resolveAppearance(this.options.appearance?.() ?? DEFAULT_APPEARANCE),
       ...(this.notice ? { notice: this.notice } : {}),
       ...((activeThreadId ? this.configForThread(activeThreadId) : this.draftConfig(view))?.managedPolicy ? { managedPolicy: (activeThreadId ? this.configForThread(activeThreadId) : this.draftConfig(view))!.managedPolicy } : {}),

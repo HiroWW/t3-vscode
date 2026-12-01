@@ -146,6 +146,7 @@ select, input { color: inherit; background: var(--card); }
 .transcript-container { flex: 1; min-height: 0; overflow: hidden; position: relative; }
 .transcript-list { overflow-x: hidden; overscroll-behavior: contain; }
 .timeline-row { width: min(100%, 780px); margin: 0 auto; padding: 0 26px; }
+.chat-main[data-full-width="true"] .timeline-row { width: 100%; }
 .timeline-header { text-align: center; padding: 20px 12px; }
 .timeline-header:empty { padding: 0; }
 .timeline-footer { height: 22px; }
@@ -832,6 +833,7 @@ textarea[data-opening]:not(:disabled) { cursor: pointer; }
 .response-header .working-label, .work-running { color: var(--primary); font-size: .6875rem; }
 .sticky-working { position: absolute; top: 0; left: 0; right: 0; z-index: 12; padding: 3px 22px; border-bottom: 1px solid var(--border); background: var(--background); }
 .sticky-working .response-header { max-width: 728px; margin: 0 auto; min-height: 25px; }
+.chat-main[data-full-width="true"] :is(.composer-column, .sticky-working .response-header) { max-width: none; }
 .assistant-message { position: relative; }
 .message-footer, .user-message-footer, .response-end { gap: 8px; flex-wrap: wrap; }
 .message-footer .copy-button, .user-message-footer .copy-button, .response-end .copy-button, .response-end .fork-button { margin-top: 0; }

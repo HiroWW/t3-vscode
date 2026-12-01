@@ -67,7 +67,7 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [New chat editor actions](#new-chat-editor-actions) | Fresh chat tabs from the Command Palette, header and sidebar. | v0.1.13 | v0.2.0 |
 | [Markdown composer tools](#markdown-composer-tools) | Literal formatting, selection wrapping, automatic numbering, indentation and undo. | v0.1.13 | v0.1.21 |
 | [Message timestamps](#message-timestamps) | Recorded local date/time beside each message’s footer actions; extension-wide Date Format and Time Format settings. | v0.1.22 | v0.3.3 |
-| [Dense transcript spacing](#dense-transcript-spacing) | Compact gaps, one author per run and unobtrusive message actions. | v0.1.13 | v0.1.22 |
+| [Dense transcript spacing](#dense-transcript-spacing) | Compact gaps, one author per run and optional full-width chat. | v0.1.13 | v0.3.15 (fork) |
 | [Worktree management](#worktree-management) | Machine-grouped checkouts, creation, import, parallel runs, review, selected-file apply and session branch policies. | v0.2.0 | v0.3.10 |
 | [Worktree environments and settings](#worktree-environments-and-settings) | Service-backed native settings, extension-owned Python environments per checkout and a default session branch policy. | v0.2.0 | v0.3.7 |
 
@@ -1216,6 +1216,10 @@ Ctrl/Cmd+click (or Alt+Enter) on an inline image reference opens an image-captio
 ## Message rendering
 
 ### Dense transcript spacing
+
+#### v0.3.15 (fork)
+
+- Use the available editor width for transcripts and the composer by default. Disable Full Width Chat in VS Code settings to restore the centered reading width.
 
 #### v0.1.13
 

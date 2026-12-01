@@ -309,14 +309,26 @@ export function Composer({ state, onEditCitation, onUsage, onSelectionChange: no
   const [liveHeight, setLiveHeight] = useState<number | null | undefined>(undefined);
   const chosenHeight = liveHeight !== undefined ? liveHeight : editingPreferences.height === null ? null : clampComposerHeight(editingPreferences.height);
   useEffect(() => {
-    if (!textarea.current) return;
+    const input = textarea.current;
+    if (!input) return;
     if (chosenHeight !== null) {
-      textarea.current.style.maxHeight = textarea.current.style.height = `${chosenHeight}px`;
+      input.style.maxHeight = input.style.height = `${chosenHeight}px`;
       return;
     }
-    textarea.current.style.maxHeight = "";
-    textarea.current.style.height = "auto";
-    textarea.current.style.height = `${Math.min(textarea.current.scrollHeight, AUTO_COMPOSER_CEILING)}px`;
+    const measureHeight = () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, AUTO_COMPOSER_CEILING)}px`;
+    };
+    input.style.maxHeight = "";
+    measureHeight();
+    let width = input.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (input.offsetWidth === width) return;
+      width = input.offsetWidth;
+      measureHeight();
+    });
+    observer.observe(input);
+    return () => observer.disconnect();
   }, [text, state.appearance.fontSizePrompt, chosenHeight]);
   useEffect(() => { setModelsOpen(false); }, [draftKey]);
   useEffect(() => { if (recovery.ready && textarea.current) { const selection = readDraftSelection(draftKey); if (selection) { textarea.current.setSelectionRange(selection.start, selection.end); setCursor(selection.start); } } }, [draftKey, recovery.ready]);

@@ -300,6 +300,13 @@
             "scope": "window",
             "description": "Placement of the message navigation rail in editor chats. Hover or scroll over it to preview prompts, then click to jump. Changes apply immediately.",
             "order": 1
+          },
+          "t3-vscode.fullWidthChat": {
+            "type": "boolean",
+            "default": true,
+            "scope": "window",
+            "description": "Use the available editor width for chat messages and the composer. Changes apply immediately.",
+            "order": 2
           }
         }
       },

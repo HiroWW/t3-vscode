@@ -635,12 +635,20 @@ try {
   // where the composer runs underneath, it is centred in the transcript above it.
   const railInsets = () => page.evaluate(() => { const rail = document.querySelector('.message-navigator').getBoundingClientRect(), list = document.querySelector('.transcript-container').getBoundingClientRect(), host = document.querySelector('.chat-conversation').getBoundingClientRect(); return { top: Math.round(rail.top - list.top), bottom: Math.round(list.bottom - rail.bottom), bottomOfConversation: Math.round(host.bottom - rail.bottom) }; });
   await page.setViewportSize({ width: 1200, height: 820 });
+  await page.evaluate(() => window.__replace({ fullWidthChat: false }));
   await page.waitForFunction(() => document.querySelector('.message-navigator').getBoundingClientRect().bottom > document.querySelector('.transcript-container').getBoundingClientRect().bottom);
   let insets = await railInsets();
   assert.equal(insets.top, insets.bottomOfConversation, `Wide rail insets ${JSON.stringify(insets)}`);
   await page.screenshot({ path: `${evidence}/message-navigation-wide.png` });
   assert.equal(await page.evaluate(() => document.querySelector('.chat-conversation').firstElementChild.contains(document.querySelector('.message-navigator'))), true, 'The rail comes first in reading and Tab order');
+  await page.evaluate(() => window.__replace({ fullWidthChat: true }));
+  await page.waitForFunction(() => document.querySelector('.message-navigator').getBoundingClientRect().bottom < document.querySelector('.transcript-container').getBoundingClientRect().bottom);
+  insets = await railInsets();
+  assert.equal(insets.top, insets.bottom, `Full-width rail insets ${JSON.stringify(insets)}`);
+  await page.evaluate(() => window.__replace({ fullWidthChat: false }));
+  await page.waitForFunction(() => document.querySelector('.message-navigator').getBoundingClientRect().bottom > document.querySelector('.transcript-container').getBoundingClientRect().bottom);
   await page.setViewportSize({ width: 300, height: 820 });
+  await page.evaluate(() => window.__replace({ fullWidthChat: true }));
   await page.waitForFunction(() => document.querySelector('.message-navigator').getBoundingClientRect().bottom < document.querySelector('.transcript-container').getBoundingClientRect().bottom);
   insets = await railInsets();
   assert.equal(insets.top, insets.bottom, `Narrow rail insets ${JSON.stringify(insets)}`);

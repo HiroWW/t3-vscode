@@ -259,7 +259,7 @@ export async function harness(options: Pick<HostStateOptions, "rendersTranscript
   const host = new HostState({ home: "/tmp/fake-t3-test", credentials, discover: async () => ({ ok: true, server }), reconnectDelayMs: 0, ...options }, client);
   await host.start(); return { host, client };
 }
-export async function viewsHarness(options: Pick<HostStateOptions, "taskOrigins" | "saveTaskOrigin" | "draftStore" | "appearance" | "messageNavigation" | "favoriteModels" | "saveFavoriteModels" | "modelPreferences" | "saveModelPreferences" | "searchPreferences" | "saveSearchPreferences" | "rendersTranscript"> = {}) {
+export async function viewsHarness(options: Pick<HostStateOptions, "taskOrigins" | "saveTaskOrigin" | "draftStore" | "appearance" | "messageNavigation" | "fullWidthChat" | "favoriteModels" | "saveFavoriteModels" | "modelPreferences" | "saveModelPreferences" | "searchPreferences" | "saveSearchPreferences" | "rendersTranscript"> = {}) {
   const client = new FakeTransport();
   client.shell = { ...client.shell, projects: [
     { ...v2Project, workspaceRoot: "/tmp/t3-vscode", title: "t3-vscode" },

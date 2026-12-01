@@ -488,17 +488,19 @@ export function TranscriptView({ state, onViewport, citationTarget, searchTarget
     if (!viewport || !conversation || placement === "off") { setRailFrame(null); return; }
     // The rail's slot comes first in the conversation, keeping it before the transcript and composer in reading and Tab order.
     const host = document.createElement("div"); host.className = "message-nav-slot"; conversation.prepend(host);
+    const composerColumn = conversation.querySelector(".composer-column");
     const measure = () => {
       const box = viewport.getBoundingClientRect(), outer = conversation.getBoundingClientRect();
-      const composer = conversation.querySelector(".composer-column")?.getBoundingClientRect();
+      const composer = composerColumn?.getBoundingClientRect();
       const clear = !composer || (placement === "right" ? composer.right <= box.right - 34 : composer.left >= box.left + 28);
       const next = { host, top: Math.round(box.top - outer.top), bottom: clear ? 0 : Math.round(outer.bottom - box.bottom) };
       setRailFrame((current) => current?.host === next.host && current.top === next.top && current.bottom === next.bottom ? current : next);
     };
     measure();
     const observer = new ResizeObserver(measure); observer.observe(viewport); observer.observe(conversation);
+    if (composerColumn) observer.observe(composerColumn);
     return () => { observer.disconnect(); host.remove(); };
-  }, [viewport, placement]);
+  }, [viewport, placement, id]);
   // Only a side chat's folded history reads the find / citation target, so other rows keep a stable renderer.
   const revealInherited = useMemo(() => isSideChat && transcript.some(row => row.visibility === "inherited"
     && ((citationTarget && row.item.type === "assistant_message" && row.item.messageId === citationTarget.messageId) || (searchTarget && row.key === searchTarget.rowKey))),

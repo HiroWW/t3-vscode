@@ -32,8 +32,9 @@ const evidence = process.env.T3_VSCODE_UI_EVIDENCE ?? "/tmp/t3-vscode-views-ui";
 await mkdir(evidence, { recursive: true });
 const taskOrigins: TaskOrigin[] = [];
 let preferences = DEFAULT_APPEARANCE;
+let fullWidthChat = true;
 let modelPreferences: ModelPickerPreferences = { favoriteModels: [], providerModelPreferences: {} };
-const { host, client } = await viewsHarness({ taskOrigins: () => taskOrigins, saveTaskOrigin: async (origin) => { taskOrigins.push(origin); }, appearance: () => preferences, modelPreferences: () => modelPreferences, saveModelPreferences: async (value) => { modelPreferences = value; } });
+const { host, client } = await viewsHarness({ taskOrigins: () => taskOrigins, saveTaskOrigin: async (origin) => { taskOrigins.push(origin); }, appearance: () => preferences, fullWidthChat: () => fullWidthChat, modelPreferences: () => modelPreferences, saveModelPreferences: async (value) => { modelPreferences = value; } });
 const firstProvider = client.config.providers[0]!;
 const capabilities = { optionDescriptors: [{ id: "reasoningEffort", label: "Effort", type: "select" as const,
   options: [{ id: "high", label: "High" }, { id: "max", label: "Max", isDefault: true }] }] };
@@ -323,6 +324,30 @@ try {
   assert.equal(client.connections, 1); assert.equal(client.threadStarts, subscriptionsBeforeFonts); assert.equal(client.commands.length, commandsBeforeFonts);
   await first.reload(); await expectFonts(first, preferences);
   assert.equal(host.snapshot("tab-one").activeThreadId, selections[0]);
+  const chatWidths = () => second.evaluate(() => ({
+    transcript: document.querySelector(".timeline-row")!.getBoundingClientRect().width,
+    composer: document.querySelector(".composer-column")!.getBoundingClientRect().width,
+  }));
+  await second.setViewportSize({ width: 1000, height: 850 });
+  const smaller = await chatWidths();
+  await second.setViewportSize({ width: 1280, height: 850 });
+  const larger = await chatWidths();
+  assert.ok(larger.transcript - smaller.transcript > 200 && larger.composer - smaller.composer > 200);
+  fullWidthChat = false; host.refreshAppearance();
+  await second.locator('.chat-main[data-full-width="false"]').waitFor();
+  assert.deepEqual(await chatWidths(), { transcript: 780, composer: 728 });
+  fullWidthChat = true; host.refreshAppearance();
+  await second.locator('.chat-main[data-full-width="true"]').waitFor();
+  assert.deepEqual(await chatWidths(), larger);
+  const widthDraft = second.getByRole("textbox", { name: "Message", exact: true });
+  assert.equal(await widthDraft.inputValue(), drafts[1]);
+  await widthDraft.fill("Wide editor line wrapping ".repeat(12));
+  const wideHeight = await widthDraft.evaluate((input) => (input as HTMLTextAreaElement).offsetHeight);
+  fullWidthChat = false; host.refreshAppearance();
+  await second.waitForFunction((height) => document.querySelector("textarea")!.offsetHeight > height, wideHeight);
+  fullWidthChat = true; host.refreshAppearance();
+  await second.waitForFunction((height) => document.querySelector("textarea")!.offsetHeight === height, wideHeight);
+  await widthDraft.fill(drafts[1]!);
   const sidebar = manager;
   const searchGeometry = () => sidebar.locator('.sidebar-search-row:visible').evaluate(row => {
     const field = row.querySelector('.thread-search')!;

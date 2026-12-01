@@ -296,6 +296,7 @@ export interface HostStateSnapshot {
   readonly dateFormat?: DateFormat;
   readonly appearance: AppearanceSettings;
   readonly messageNavigation?: MessageNavigationPlacement;
+  readonly fullWidthChat?: boolean;
   /** Speed new scheduled tasks start with (`t3-vscode.scheduledTasks.defaultSpeed`). */
   readonly taskDefaultSpeed?: import("./scheduledTasks.js").TaskDefaultSpeed;
   /** How Account & Usage shows a provider with several accounts. */

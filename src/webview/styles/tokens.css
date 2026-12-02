@@ -431,13 +431,15 @@ body.vscode-high-contrast .session-tree-row:has(> .thread.active), body.vscode-h
 .thread-age { flex: none; color: var(--muted-foreground); font-size: .625rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .thread.active .thread-age { color: inherit; opacity: .85; }
 .thread-working, .thread-input { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: .625rem; color: var(--primary); }
-.thread.active .thread-working { color: inherit; }
-.thread-waiting { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: .625rem; color: var(--muted-foreground); }
-.thread.active .thread-waiting { color: inherit; opacity: .85; }
+.thread.active .thread-working { color: var(--primary); }
+.thread-waiting { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: .625rem; color: var(--warning); }
+.thread.active .thread-waiting { color: var(--warning); }
 @media (max-width: 200px) { .thread-working > span, .thread-input > span, .thread-waiting > span, .thread-outcome > span { display: none; } }
 .provider-icon { width: 12px; height: 12px; flex-shrink: 0; }
+.provider-icon-claude { color: #d97757; }
+.provider-icon-codex { color: #10a37f; }
 .thread-input { display: inline-flex; color: var(--primary); }
-.thread.active .thread-input { color: inherit; }
+.thread.active .thread-input { color: var(--primary); }
 .history-settings { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); }
 .history-settings > span { font-size: .625rem; color: var(--muted-foreground); }
 .account-usage { border-bottom: 1px solid var(--border); max-height: 50%; }
@@ -930,7 +932,7 @@ textarea[data-opening]:not(:disabled) { cursor: pointer; }
 .thread-outcome { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; font-size: .625rem; }
 .thread-outcome.failed { color: var(--destructive); }
 .thread-outcome.stopped { color: var(--muted-foreground); }
-.thread.active .thread-outcome { color: inherit; opacity: .85; }
+.thread.active .thread-outcome.done { color: var(--success); }
 .session-task-group .empty-list { margin: 3px 8px; padding: 2px; font-size: .6875rem; }
 .task-project-select { display: grid; gap: 4px; margin: 8px; font-size: .6875rem; }
 .task-project-select select { min-width: 0; width: 100%; }

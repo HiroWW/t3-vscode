@@ -30,6 +30,7 @@ import { registerNativeDiff } from "./host/nativeDiff.js";
 import { readRefreshSettings, UsageStatusBar } from "./host/usageStatusBar.js";
 import { InputNotificationTracker } from "./host/inputNotifications.js";
 import { TaskOriginStore } from "./host/taskOrigins.js";
+import { readAntigravityUsage } from "./host/antigravityUsage.js";
 import { ModelPreferenceStore } from "./host/modelPreferenceStore.js";
 
 let hostState: HostState | null = null;
@@ -45,7 +46,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Paired remote machines are shared by every profile through SecretStorage.
   const catalog = new EnvironmentCatalog(context.secrets);
-  const client = environments = new MultiEnvironmentClient(new T3Client(), {
+  const client = environments = new MultiEnvironmentClient(new T3Client(readAntigravityUsage), {
     renewToken: async (record) => {
       const key = await recordKey(record);
       if (!key) throw new Error("This pairing's sign-in key is unavailable. Pair the machine again.");

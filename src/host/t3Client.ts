@@ -37,6 +37,7 @@ import * as Socket from "effect/socket/Socket";
 import type { DiscoveredServer } from "./serverDiscovery.js";
 import { serverVersionSupported, unsupportedServerMessage } from "../shared/serverVersion.js";
 import { readCheckpointFiles, readCheckpointDiff } from "./checkpointFiles.js";
+import type { ServerProvider, ServerProviderUsageLimits } from "@t3tools/contracts";
 
 export type Subscription = () => Promise<void>;
 const services = Layer.mergeAll(FetchHttpClient.layer, Socket.layerWebSocketConstructorGlobal);
@@ -44,6 +45,10 @@ type Services = Scope.Scope | HttpClient.HttpClient | Socket.WebSocketConstructo
 const threadId = Schema.decodeUnknownSync(ThreadId);
 
 export class T3Client {
+  private readonly antigravityUsage: (() => Promise<ServerProviderUsageLimits>) | undefined;
+  constructor(antigravityUsage?: () => Promise<ServerProviderUsageLimits>) { this.antigravityUsage = antigravityUsage; }
+  private localQuota: { key: string; limits: ServerProviderUsageLimits } | undefined;
+  private quotaRefresh: { key: string; session: Rpc.RpcSession | null; task: Promise<void> } | undefined;
   private scope: Scope.Closeable | null = null;
   private session: Rpc.RpcSession | null = null;
   private server: DiscoveredServer | null = null;
@@ -53,7 +58,46 @@ export class T3Client {
   onClose: (() => void) | null = null;
   onConfig: ((config: ServerConfig) => void) | null = null;
   get connected(): boolean { return this.session !== null; }
-  get config(): ServerConfig | null { return Option.getOrNull(this.configState)?.config ?? null; }
+  get config(): ServerConfig | null {
+    const config = Option.getOrNull(this.configState)?.config ?? null;
+    const quota = this.localQuota;
+    if (!config || !quota) return config;
+    return { ...config, providers: config.providers.map(provider =>
+      this.quotaKey(provider, config) === quota.key
+        ? { ...provider, usageLimits: quota.limits } : provider) };
+  }
+  private quotaKey(provider: ServerProvider, config: ServerConfig): string | undefined {
+    const instance = config.settings?.providerInstances[provider.instanceId];
+    const settings = instance?.driver === "antigravity" && instance.config && typeof instance.config === "object"
+      ? instance.config as Record<string, unknown> : undefined;
+    // A paired server or custom ACP executable can have a different signed-in account.
+    if (!this.antigravityUsage || !this.server || !["127.0.0.1", "localhost", "[::1]"].includes(new URL(this.server.origin).hostname)
+      || instance?.driver !== "antigravity" || (instance.environment?.length ?? 0) > 0
+      || provider.driver !== "antigravity" || !provider.enabled || !provider.installed || provider.auth.status !== "authenticated"
+      || settings?.binaryPath || settings?.authMethod && settings.authMethod !== "oauth-personal"
+      || provider.usageLimits?.windows.length && !provider.usageLimits.unavailable) return undefined;
+    return JSON.stringify([provider.instanceId, provider.auth, settings?.authMethod]);
+  }
+  private async refreshAntigravityQuota(): Promise<void> {
+    const config = Option.getOrNull(this.configState)?.config;
+    const provider = config?.providers.find(provider => this.quotaKey(provider, config));
+    if (!config || !provider) { this.localQuota = undefined; return; }
+    const key = this.quotaKey(provider, config)!, session = this.session;
+    if (this.quotaRefresh?.key === key && this.quotaRefresh.session === session) return this.quotaRefresh.task;
+    const task = (async () => {
+      let limits: ServerProviderUsageLimits;
+      try { limits = await this.antigravityUsage!(); }
+      catch (error) {
+        limits = { checkedAt: new Date().toISOString(), windows: [],
+          unavailable: { reason: "probeFailed", message: error instanceof Error ? error.message : "Antigravity quota refresh failed." } };
+      }
+      // Discard a result after reconnect, logout or switching accounts.
+      const current = Option.getOrNull(this.configState)?.config;
+      if (this.session === session && current?.providers.some(entry => this.quotaKey(entry, current) === key)) this.localQuota = { key, limits };
+    })().finally(() => { if (this.quotaRefresh?.task === task) this.quotaRefresh = undefined; });
+    this.quotaRefresh = { key, session, task };
+    return task;
+  }
   get worktreeSettingsCapabilities() { return this.settingsSupport; }
 
   /** `credential` is the local server's bearer token, or a paired machine's bearer or key-bound (DPoP) auth. */
@@ -108,6 +152,8 @@ export class T3Client {
     }
   }
   async disconnect(): Promise<void> {
+    this.localQuota = undefined;
+    this.quotaRefresh = undefined;
     const scope = this.scope;
     this.scope = null; this.session = null; this.server = null; this.auth = null;
     this.settingsSupport = { worktreesDirectory: false, cleanupRetention: false, runOnSettle: false };
@@ -384,6 +430,9 @@ export class T3Client {
       ...(instanceId ? { instanceId: ProviderInstanceId.make(instanceId) } : {}), ...(cwd ? { cwd } : {}),
     }));
     this.configState = applyServerConfigProjection(this.configState, { version: 1, type: "providerStatuses", payload });
+    if (!cwd && (!instanceId || this.config?.providers.some(provider => provider.instanceId === instanceId && provider.driver === "antigravity"))) {
+      await this.refreshAntigravityQuota();
+    }
     if (this.config) this.onConfig?.(this.config);
     return payload;
   }

@@ -3,9 +3,10 @@ import { collectLimitAccounts, collectLimitPools, remainingPercent, type LimitAc
 import { collectLimitNotices } from "@t3tools/shared/usageLimitsCopy";
 import type { HostStateSnapshot } from "./bridge.js";
 
-export type ProviderBrand = "codex" | "claude" | "kimi" | "other";
+export type ProviderBrand = "codex" | "claude" | "antigravity" | "kimi" | "other";
 export function providerBrand(driver: string, name = ""): ProviderBrand {
   const label = `${driver} ${name}`.toLowerCase();
+  if (driver === "antigravity") return "antigravity";
   return /codex|openai/.test(label) ? "codex" : /claude|anthropic/.test(label) ? "claude" : /kimi/.test(label) ? "kimi" : "other";
 }
 export interface UsageAccount extends LimitAccount {
@@ -95,6 +96,11 @@ export function accountWindows(account: UsageAccount): ReadonlyArray<MeterRow> {
     if (account.driver === "antigravity") return [{ window: null, label: "Quota", short: "Quota", primary: true }];
     return primaryRows.map((row) => ({ window: null, label: row.label, short: row.short, primary: true }));
   }
+  if (account.driver === "antigravity") return reported.map(({ window }) => ({
+    window, label: window.label,
+    short: window.label.replace("Gemini Models", "Gem").replace("Claude and GPT models", "C/G").replace(" · ", " ").replace("Week", "W"),
+    primary: true,
+  }));
   const seen = new Set<string>();
   // An account reporting only model-specific weeks still needs a general Week, so the first one stands in for it.
   const standIn = reported.some(({ window }) => window.kind === "weekly" && generalWeekly(window)) ? undefined : reported.find(({ window }) => window.kind === "weekly")?.window;

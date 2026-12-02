@@ -27,6 +27,7 @@ import { verifyModelReordering } from "./verify-model-reordering.js";
 import { verifyComposerEditing } from "./verify-composer-editing.js";
 import { verifyComposerUndo } from "./verify-composer-undo.js";
 import { verifyComposerClipboard } from "./verify-composer-clipboard.js";
+import { parseAntigravityUsage } from "../src/host/antigravityUsage.js";
 
 const evidence = process.env.T3_VSCODE_UI_EVIDENCE ?? "/tmp/t3-vscode-views-ui";
 await mkdir(evidence, { recursive: true });
@@ -397,6 +398,8 @@ try {
   await sidebar.locator('[data-thread-id="second"] .thread-input').waitFor();
   await sidebar.locator('[data-thread-id="third"] .thread-working time').waitFor();
   assert.equal(await sidebar.locator('.thread-working svg').evaluate((node) => getComputedStyle(node).animationName), "none");
+  assert.notEqual(await sidebar.locator('.thread-working').first().evaluate(node => getComputedStyle(node).color),
+    await sidebar.locator('.thread-title').first().evaluate(node => getComputedStyle(node).color));
   assert.equal(await sidebar.locator('.thread .provider-icon').first().evaluate((node) => node.getBoundingClientRect().width), 12);
   assert.equal(await sidebar.locator('.thread-input svg').first().evaluate((node) => node.getBoundingClientRect().width), 13);
   assert.equal(await sidebar.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
@@ -743,9 +746,28 @@ try {
   assert.equal(await accountSidebar.getByRole("region", { name: "Claude", exact: true }).isVisible(), true);
   assert.equal(await accountSidebar.getByRole("region", { name: "Codex", exact: true }).isVisible(), true);
   assert.equal(usagePanelOpen, true);
+  const agvRegion = accountSidebar.getByRole("region", { name: "Antigravity (AGV)", exact: true });
+  await agvRegion.locator("img.provider-icon").evaluate(image => {
+    if (!(image instanceof HTMLImageElement) || !image.complete || !image.naturalWidth) throw new Error("AGV logo did not render");
+  });
+  assert.equal(await accountSidebar.locator(".provider-icon-claude").first().evaluate(node => getComputedStyle(node).color), "rgb(217, 119, 87)");
   antigravityTokens = 2345;
   await accountSidebar.getByRole("button", { name: "Refresh usage", exact: true }).click();
   await accountSidebar.getByRole("region", { name: "Antigravity (AGV)", exact: true }).getByText(`${antigravityTokens.toLocaleString()} recorded tokens`, { exact: false }).waitFor();
+  const agvLimits = parseAntigravityUsage({ status: "SUCCESS", command: { name: "usage", data: { groups:
+    ["Gemini Models", "Claude and GPT models"].map((name, index) => ({ name, buckets: [
+      { id: `${index}-5h`, window: "5h", remaining_fraction: 0.81, reset_time: "2099-12-02T10:39:20Z" },
+      { id: `${index}-weekly`, window: "weekly", remaining_fraction: 0.88 },
+    ] })),
+  } } });
+  client.config = { ...client.config, providers: client.config.providers.map(provider =>
+    provider.driver === "antigravity" ? { ...provider, usageLimits: agvLimits } : provider) };
+  client.onConfig?.(client.config as Parameters<NonNullable<typeof client.onConfig>>[0]);
+  for (const name of ["Gemini Models · 5h", "Gemini Models · Week", "Claude and GPT models · 5h", "Claude and GPT models · Week"]) {
+    await agvRegion.getByText(name, { exact: true }).waitFor();
+  }
+  assert.equal(await agvRegion.getByRole("meter").count(), 4);
+  assert.equal(await agvRegion.getByText(/recorded tokens/).count(), 0);
   await accountSidebar.getByRole("combobox", { name: "Usage provider" }).selectOption("group:codex");
   await accountSidebar.locator('.account-usage time[datetime="2026-10-06T12:00:00Z"]').waitFor();
   client.config = { ...client.config, providers: client.config.providers.map(provider => provider.instanceId === "codex-personal" ? { ...provider, usageLimits: { ...provider.usageLimits!, checkedAt: "2026-10-06T12:01:00Z" } } : provider) };

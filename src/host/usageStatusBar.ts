@@ -124,9 +124,9 @@ export class UsageStatusBar implements vscode.Disposable {
     type Choice = vscode.QuickPickItem & { readonly key?: string; readonly kind?: vscode.QuickPickItemKind; readonly group?: "show" | "window" };
     const separator = (label: string): Choice => ({ label, kind: vscode.QuickPickItemKind.Separator });
     const targets: Choice[] = mode.value === "pooled"
-      ? groups.map((group) => ({ label: `$(t3-vscode-${group.brand}) ${group.label}`, description: groupTitle(group), detail: `Remaining: ${meterText(pooledAccount(group), windows)}`,
+      ? groups.map((group) => ({ label: `$(${group.brand === "antigravity" ? "rocket" : `t3-vscode-${group.brand}`}) ${group.label}`, description: groupTitle(group), detail: `Remaining: ${meterText(pooledAccount(group), windows)}`,
         picked: pinnedProviders.has(group.driver) || group.accounts.some((account) => [...pinnedAccounts].some((pin) => accountPinMatches(account, pin))), key: group.driver, group: "show" }))
-      : groups.flatMap((group) => group.accounts.map((account) => ({ label: `$(t3-vscode-${account.brand}) ${usageAccountName(account)}`, description: account.plan || account.sourceLabel || account.driver,
+      : groups.flatMap((group) => group.accounts.map((account) => ({ label: `$(${account.brand === "antigravity" ? "rocket" : `t3-vscode-${account.brand}`}) ${usageAccountName(account)}`, description: account.plan || account.sourceLabel || account.driver,
         detail: `Remaining: ${meterText(account, windows)}`, picked: [...pinnedAccounts].some((pin) => accountPinMatches(account, pin)), key: account.key, group: "show" as const })));
     const windowChoices: Choice[] = ([["session", "Session"], ["week", "Week"], ["modelWeeks", "Model weeks (Fable, Opus…)"], ["month", "Month"]] as const)
       .map(([key, label]) => ({ label, picked: windows.includes(key), key, group: "window" }));

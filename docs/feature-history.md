@@ -18,7 +18,7 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [Settled and Archive](#settled-and-archive) | Separate collapsible lists for settled and archived conversations. | v0.0.6 | v0.3.7 |
 | [Conversation search](#conversation-search) | Searches native thread titles and message snippets. | v0.0.1 | v0.1.22 |
 | [Find in session](#find-in-session) | Progressive message-text and full-history occurrence search, persistent filters and collapsible Above/Side results. | v0.1.13 | v0.3.7 |
-| [Conversation status and notifications](#conversation-status-and-notifications) | Immediate accepted-send status, pinned Working header and input notifications. | v0.0.1 | v0.3.15 |
+| [Conversation status and notifications](#conversation-status-and-notifications) | Immediate accepted-send status, colored session states, pinned Working header and input notifications. | v0.0.1 | v0.3.15 (fork) |
 | [Link requests](#link-requests) | Review or decline requests to link environments. | v0.3.7 | v0.3.7 |
 | [Message navigation rail](#message-navigation-rail) | Previews (with send time) and jumps between exchanges in the current conversation, centred in the whole conversation; earlier pages load at the top. | v0.0.8 | v0.3.15 |
 | [Side chats](#side-chats) | Side questions in editor tabs beside the main conversation, with composer references and nested Sessions rows. | v0.3.15 | v0.3.15 |
@@ -39,10 +39,10 @@ The published v0.1.16 includes selected-text image descriptions, local model man
 | [Mermaid diagrams](#mermaid-diagrams) | Renders diagrams with native theme colors and an expanded preview. | v0.0.8 | v0.0.8 |
 | [Two-column reading](#two-column-reading) | Removed in v0.1.10 after performance feedback. | v0.0.9 | v0.1.10 |
 | [Math rendering and copying](#math-rendering-and-copying) | Renders KaTeX with scrolling, floating previews and copy actions. | v0.0.8 | v0.0.9 |
-| [Models and provider instances](#models-and-provider-instances) | Server catalogs with per-instance visibility and drag ordering saved in VS Code. | v0.0.1 | v0.1.16 |
+| [Models and provider instances](#models-and-provider-instances) | Server catalogs with colored provider marks, per-instance visibility and saved drag ordering. | v0.0.1 | v0.3.15 (fork) |
 | [Model search and favorites](#model-search-and-favorites) | Searches visible models and saves favorites independently in VS Code. | v0.0.4 | v0.3.15 |
 | [Effort and permission controls](#effort-and-permission-controls) | Reasoning, Speed and Ultracode in the model picker; all four runtime modes in the composer. | v0.0.1 | v0.3.7 |
-| [Account usage](#account-usage) | All providers in one sidebar view, automatic refresh and recorded Antigravity usage when quotas are unavailable. | v0.0.6 | v0.3.15 (fork) |
+| [Account usage](#account-usage) | All providers in one sidebar view, automatic refresh and Antigravity five-hour and weekly quota reports. | v0.0.6 | v0.3.15 (fork) |
 | [Status bar meters](#status-bar-meters) | Shows pooled provider or per-account usage with configurable providers, accounts, windows and automatic refresh. | v0.0.7 | v0.3.15 (fork) |
 | [Shared refresh settings](#shared-refresh-settings) | Minute-based default and usage/worktree overrides, including fractional intervals. | v0.2.0 | v0.2.0 |
 | [Native file links](#native-file-links) | Previews chat-linked images, opens other files in VS Code and jumps to linked text ranges. | v0.0.1 | v0.3.15 (fork) |
@@ -565,6 +565,10 @@ Session resources retain the current History selection for restoration. Opening 
 - Clear highlights when the query is cleared or search closes, honor source/content/case/word filters, and retain the existing Above/Side search panel, source-only fallback and draft state.
 
 ### Conversation status and notifications
+
+#### v0.3.15 (fork)
+
+- Keep Working blue, Waiting amber and Done green when a session is selected. Preserve text and icons alongside color.
 
 #### v0.3.15 — T3 Code 0.1.11 fixes
 
@@ -1565,6 +1569,10 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 
 ### Models and provider instances
 
+#### v0.3.15 (fork)
+
+- Use Claude's orange mark, OpenAI green and the original multicolor Antigravity mark in the webview. Bundle the Antigravity image from Google's official site so rendering needs no external image request.
+
 #### v0.0.1
 
 - Read installed providers and model catalogs from the T3 server, including ACP instances.
@@ -1685,6 +1693,8 @@ Native Date Format and Time Format settings use dropdowns only: seven short-date
 #### v0.3.15 (fork)
 
 - Show all providers together by default with a dropdown for individual limits. Refresh every provider on the extension's server automatically while the panel is visible. When quota figures are unavailable, show Antigravity's recorded tokens for the last seven UTC calendar days in views backed by that server.
+- When the local T3 server does not supply Antigravity quotas, read the installed CLI's successful `agy -p /usage --output-format json` report. Keep Gemini and Claude/GPT five-hour and weekly windows separate, preserve bucket IDs, and omit epoch-zero reset placeholders. Bound each probe, disable CLI auto-updates and prevent browser sign-in during background refresh.
+- Apply this fallback to the default local personal Google instance. Paired servers, custom ACP binaries, API-key/enterprise sign-in and per-instance environment overrides keep server-reported usage. A server's native quota figures take precedence.
 
 #### Unreleased — model filter removed; header dropdowns match
 

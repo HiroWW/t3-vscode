@@ -2,6 +2,12 @@
 
 ## 0.3.15 — personal fork
 
+### Antigravity quotas and provider colors
+
+- Read current Antigravity five-hour and weekly limits for Gemini and Claude/GPT from the local CLI's `/usage` JSON report when the T3 server supplies no quotas. Keep model-group labels and reset times, and show refresh failures with a terminal sign-in hint.
+- Use the original multicolor AGV mark, Claude orange and OpenAI green in the webview. Keep Working blue, Waiting amber and Done green in selected sessions.
+- Validation passed in TypeScript and all 897 unit tests. The live AGV 1.5.12 quota probe returned four windows with zero model turns. Browser fixtures checked the four labeled quota bars and rendered color logo. Six UI checks and the exact-source native Undo and Redo gate passed in isolated VS Code 1.148.0 with T3 Code 0.1.11. Independent regression review approved the final source, including account-switch and reconnect handling.
+
 - Enter inserts a new line. Ctrl+Enter sends or queues a follow-up, and Tab accepts composer suggestions.
 - Chat uses the available editor width by default. Full Width Chat in VS Code settings also offers the centered layout.
 - File links open in the editor associated with the file type. Text links can jump to a line or range.

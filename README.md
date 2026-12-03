@@ -2,6 +2,16 @@
 
 This is an unofficial fork of [T3 VSCode](https://github.com/busFred/t3-vscode). The fork's latest changes are on `main`.
 
+## Install this fork
+
+1. Download the `.vsix` file from the [latest fork release](https://github.com/HiroWW/t3-vscode/releases/latest).
+2. In VS Code, run **Extensions: Install from VSIX...** and select the downloaded file.
+3. Run **Developer: Reload Window**.
+
+For Remote SSH, install from the SSH-connected window and confirm that the extension is installed on the SSH host. T3 Code and provider sign-in are required separately.
+
+This fork uses the same extension ID as upstream. Turn off automatic updates for this extension to keep the fork installed, and get future fork updates from the Releases page. Each release includes a feature summary, requirements and a SHA-256 checksum.
+
 ## What's different in this fork
 
 - **Composer** — Enter inserts a new line, Ctrl+Enter sends or queues a message, and Tab accepts suggestions. The resized composer height stays with its editor tab when you switch tabs.
